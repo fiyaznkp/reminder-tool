@@ -1,3721 +1,3159 @@
 <!DOCTYPE html>
 <html lang="en" class="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LEAD REMINDER - Follow-Up Management</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LEAD REMINDER - Follow-Up Management</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','system-ui','-apple-system','BlinkMacSystemFont','Segoe UI','Roboto','sans-serif']}}}}</script>
+<script>
+const SUPABASE_URL='https://tiuukiagohfnimmevfjr.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_SWvERIZCHJs0b6wP4u9iGw_42u4IZRu';
+const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+</script>
+<style>
+:root{--primary:#0f766e;--bg:#f8fafc;--surface:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0}
+html.dark{--primary:#14b8a6;--bg:#0f172a;--surface:#1e293b;--text:#f8fafc;--muted:#94a3b8;--border:#334155}
+body{background:var(--bg);color:var(--text)}
+.focus-primary:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(20,184,166,.12)}
 
-    <!-- Supabase -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
-                    }
-                }
-            }
-        }
-    </script>
-
-    <script>
-        const SUPABASE_URL = 'https://tiuukiagohfnimmevfjr.supabase.co';
-        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_SWvERIZCHJs0b6wP4u9iGw_42u4IZRu';
-
-        const supabaseClient = supabase.createClient(
-            SUPABASE_URL,
-            SUPABASE_PUBLISHABLE_KEY
-        );
-    </script>
-
-    <style>
-        :root {
-            --primary: #0f766e;
-            --primary-hover: #0d9488;
-            --primary-light: #f0fdfa;
-            --primary-border: #ccfbf1;
-            --background: #f8fafc;
-            --surface: #ffffff;
-            --card: #ffffff;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            --border-color-hover: #cbd5e1;
-            --success: #059669;
-            --success-light: #ecfdf5;
-            --warning: #d97706;
-            --warning-light: #fffbeb;
-            --danger: #dc2626;
-            --danger-light: #fef2f2;
-        }
-
-        html.dark {
-            --primary: #14b8a6;
-            --primary-hover: #2dd4bf;
-            --primary-light: rgba(20, 184, 166, 0.12);
-            --primary-border: rgba(20, 184, 166, 0.25);
-            --background: #0f172a;
-            --surface: #1e293b;
-            --card: #1e293b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border-color: #334155;
-            --border-color-hover: #475569;
-            --success: #34d399;
-            --success-light: rgba(52, 211, 153, 0.12);
-            --warning: #fbbf24;
-            --warning-light: rgba(251, 191, 36, 0.12);
-            --danger: #f87171;
-            --danger-light: rgba(248, 113, 113, 0.12);
-        }
-
-        body {
-            background-color: var(--background);
-            color: var(--text-main);
-        }
-
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: var(--border-color);
-            border-radius: 9999px;
-        }
-
-        .backdrop-blur-custom {
-            backdrop-filter: blur(8px);
-        }
-
-        .focus-primary:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px var(--primary-light);
-        }
-
-        .bg-primary {
-            background-color: var(--primary);
-        }
-
-        .bg-primary-hover:hover {
-            background-color: var(--primary-hover);
-        }
-
-        .text-primary {
-            color: var(--primary);
-        }
-
-        .border-primary {
-            border-color: var(--primary);
-        }
-    </style>
+/* PASSWORD / INPUT VISIBILITY FIX */
+input,textarea,select{
+    color:#0f172a!important;
+    caret-color:#0f766e;
+}
+input::placeholder,textarea::placeholder{
+    color:#94a3b8;
+}
+input[type=password],
+input[type=text],
+input[type=email],
+input[type=tel]{
+    -webkit-text-fill-color:#0f172a!important;
+    opacity:1!important;
+}
+html.dark input,
+html.dark textarea,
+html.dark select{
+    color:#f8fafc!important;
+    caret-color:#14b8a6;
+}
+html.dark input[type=password],
+html.dark input[type=text],
+html.dark input[type=email],
+html.dark input[type=tel]{
+    -webkit-text-fill-color:#f8fafc!important;
+}
+</style>
 </head>
 
-<body class="min-h-screen flex flex-col antialiased selection:bg-teal-500 selection:text-white transition-colors duration-200">
+<body class="min-h-screen flex flex-col antialiased">
 
 <!-- AUTH SCREEN -->
 <div id="authScreen" class="fixed inset-0 z-50 bg-slate-50 flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
+<div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-8">
 
-        <div class="text-center mb-8">
-            <div class="mx-auto mb-4 w-12 h-12 bg-teal-700 text-white rounded-xl flex items-center justify-center">
-                <span class="text-xl font-bold">R</span>
-            </div>
-
-            <h2 id="authTitle" class="text-2xl font-bold text-slate-900">
-                Sign In
-            </h2>
-
-            <p id="authSubtitle" class="mt-2 text-sm text-slate-500">
-                Sign in to manage your reminders.
-            </p>
-        </div>
-
-        <form id="authForm" class="space-y-4">
-
-            <!-- Name -->
-            <div id="nameField" class="hidden">
-                <label for="authName" class="block text-sm font-medium text-slate-700 mb-1">
-                    Name
-                </label>
-
-                <input
-                    id="authName"
-                    type="text"
-                    placeholder="Your name"
-                    autocomplete="name"
-                    class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
-                >
-            </div>
-
-            <!-- Email -->
-            <div>
-                <label for="authEmail" class="block text-sm font-medium text-slate-700 mb-1">
-                    Email
-                </label>
-
-                <input
-                    id="authEmail"
-                    type="email"
-                    required
-                    autocomplete="email"
-                    placeholder="you@example.com"
-                    class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
-                >
-            </div>
-
-            <!-- Password -->
-            <div>
-                <label for="authPassword" class="block text-sm font-medium text-slate-700 mb-1">
-                    Password
-                </label>
-
-                <div class="relative">
-                    <input
-                        id="authPassword"
-                        type="password"
-                        required
-                        minlength="8"
-                        autocomplete="current-password"
-                        placeholder="••••••••"
-                        class="w-full px-4 py-3 pr-16 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
-                    >
-
-                    <button
-                        id="togglePasswordBtn"
-                        type="button"
-                        class="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-teal-700 hover:text-teal-800"
-                    >
-                        Show
-                    </button>
-                </div>
-
-                <!-- Password Requirements -->
-                <div id="passwordRequirements" class="hidden mt-2 text-xs text-slate-500 space-y-1">
-                    <p class="font-medium text-slate-600">
-                        Password must contain:
-                    </p>
-
-                    <p id="reqLength">• At least 8 characters</p>
-                    <p id="reqUpper">• At least 1 uppercase letter</p>
-                    <p id="reqLower">• At least 1 lowercase letter</p>
-                    <p id="reqNumber">• At least 1 number</p>
-                    <p id="reqSpecial">• At least 1 special character</p>
-                </div>
-            </div>
-
-            <!-- Confirm Password -->
-            <div id="confirmPasswordField" class="hidden">
-                <label for="authConfirmPassword" class="block text-sm font-medium text-slate-700 mb-1">
-                    Confirm Password
-                </label>
-
-                <div class="relative">
-                    <input
-                        id="authConfirmPassword"
-                        type="password"
-                        minlength="8"
-                        autocomplete="new-password"
-                        placeholder="••••••••"
-                        class="w-full px-4 py-3 pr-16 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
-                    >
-
-                    <button
-                        id="toggleConfirmPasswordBtn"
-                        type="button"
-                        class="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-teal-700 hover:text-teal-800"
-                    >
-                        Show
-                    </button>
-                </div>
-
-                <p id="confirmPasswordError" class="text-xs text-red-600 mt-1 hidden">
-                    Passwords do not match.
-                </p>
-            </div>
-
-            <!-- Auth Message -->
-            <p id="authMessage" class="text-sm text-center hidden"></p>
-
-            <!-- Submit -->
-            <button
-                id="authSubmitBtn"
-                type="submit"
-                class="w-full py-3 bg-teal-700 hover:bg-teal-800 text-white font-semibold rounded-lg transition disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-                Sign In
-            </button>
-
-        </form>
-
-        <div class="mt-6 text-center">
-            <button
-                id="authToggleBtn"
-                type="button"
-                class="text-sm text-teal-700 hover:text-teal-800 font-medium"
-            >
-                Don't have an account? Sign Up
-            </button>
-        </div>
-
-    </div>
+<div class="text-center mb-8">
+<div class="mx-auto mb-4 w-12 h-12 bg-teal-700 text-white rounded-xl flex items-center justify-center">
+<b class="text-xl">R</b>
+</div>
+<h2 id="authTitle" class="text-2xl font-bold text-slate-900">Sign In</h2>
+<p id="authSubtitle" class="mt-2 text-sm text-slate-500">Sign in to manage your reminders.</p>
 </div>
 
-<!-- TOP HEADER -->
-<header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-30 shadow-xs transition-colors duration-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<form id="authForm" class="space-y-4">
 
-        <div class="flex items-center justify-between h-16 sm:h-18">
+<div id="nameField" class="hidden">
+<label class="block text-sm font-medium text-slate-700 mb-1">Name</label>
+<input id="authName" type="text" placeholder="Your name" autocomplete="name"
+class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600">
+</div>
 
-            <!-- App Logo & Branding -->
-            <div class="flex items-center space-x-3">
+<div>
+<label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+<input id="authEmail" type="email" required autocomplete="email" placeholder="you@example.com"
+class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600">
+</div>
 
-                <div class="p-2.5 bg-teal-700 text-white rounded-xl shadow-xs flex items-center justify-center">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z">
-                        </path>
-                    </svg>
-                </div>
+<div>
+<label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
 
-                <div>
-                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-                        LEAD REMINDER
-                    </h1>
+<div class="relative">
+<input id="authPassword"
+type="password"
+required
+minlength="8"
+autocomplete="current-password"
+placeholder="••••••••"
+class="w-full px-4 py-3 pr-16 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600">
 
-                    <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                        Never miss an important follow-up.
-                    </p>
-                </div>
+<button id="togglePasswordBtn"
+type="button"
+class="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-teal-700">
+Show
+</button>
+</div>
 
-            </div>
+<div id="passwordRequirements" class="hidden mt-2 text-xs text-slate-500 space-y-1">
+<p class="font-medium text-slate-600">Password must contain:</p>
+<p id="reqLength">• At least 8 characters</p>
+<p id="reqUpper">• At least 1 uppercase letter</p>
+<p id="reqLower">• At least 1 lowercase letter</p>
+<p id="reqNumber">• At least 1 number</p>
+<p id="reqSpecial">• At least 1 special character</p>
+</div>
+</div>
 
-            <!-- Header Action Buttons -->
-            <div class="flex items-center space-x-2 sm:space-x-3">
+<div id="confirmPasswordField" class="hidden">
 
-                <!-- Notification Toggle -->
-                <button
-                    id="notificationToggleBtn"
-                    onclick="toggleNotifications()"
-                    title="Toggle browser notifications"
-                    class="p-2 sm:px-3 sm:py-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-colors border border-slate-200 dark:border-slate-700"
-                >
-                    <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
-                        </path>
-                    </svg>
+<label class="block text-sm font-medium text-slate-700 mb-1">
+Confirm Password
+</label>
 
-                    <span class="hidden md:inline" id="notificationBtnText">
-                        Alerts Off
-                    </span>
-                </button>
+<div class="relative">
+<input id="authConfirmPassword"
+type="password"
+minlength="8"
+autocomplete="new-password"
+placeholder="••••••••"
+class="w-full px-4 py-3 pr-16 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600">
 
-                <!-- Import -->
-                <label class="p-2 sm:px-3 sm:py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 rounded-lg text-xs sm:text-sm font-medium cursor-pointer flex items-center gap-2 transition-colors">
+<button id="toggleConfirmPasswordBtn"
+type="button"
+class="absolute inset-y-0 right-0 px-3 text-xs font-semibold text-teal-700">
+Show
+</button>
+</div>
 
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12">
-                        </path>
-                    </svg>
+<p id="confirmPasswordError" class="text-xs text-red-600 mt-1 hidden">
+Passwords do not match.
+</p>
 
-                    <span class="hidden sm:inline">Import</span>
+</div>
 
-                    <input
-                        type="file"
-                        id="importFileInput"
-                        accept=".json"
-                        class="hidden"
-                        onchange="importData(event)"
-                    >
-                </label>
+<p id="authMessage" class="text-sm text-center hidden"></p>
 
-                <!-- Export -->
-                <button
-                    onclick="exportData()"
-                    class="p-2 sm:px-3 sm:py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-2 transition-colors"
-                    title="Export Reminders Backup"
-                >
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4">
-                        </path>
-                    </svg>
+<button id="authSubmitBtn"
+type="submit"
+class="w-full py-3 bg-teal-700 hover:bg-teal-800 text-white font-semibold rounded-lg disabled:opacity-60">
+Sign In
+</button>
 
-                    <span class="hidden sm:inline">Export</span>
-                </button>
+</form>
 
-                <!-- User Account -->
-                <div class="hidden lg:flex items-center gap-2 px-2">
+<div class="mt-6 text-center">
+<button id="authToggleBtn"
+type="button"
+class="text-sm text-teal-700 font-medium">
+Don't have an account? Sign Up
+</button>
+</div>
 
-                    <div class="text-right">
-                        <p
-                            id="currentUserName"
-                            class="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                        </p>
+</div>
+</div>
 
-                        <p
-                            id="currentUserEmail"
-                            class="text-[10px] text-slate-400 dark:text-slate-500">
-                        </p>
-                    </div>
+<!-- HEADER -->
+<header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-30 shadow-sm">
 
-                    <button
-                        onclick="signOut()"
-                        title="Sign Out"
-                        class="px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors"
-                    >
-                        Sign Out
-                    </button>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-                </div>
+<div class="flex items-center justify-between h-16">
 
-                <!-- Dark Mode -->
-                <button
-                    onclick="toggleDarkMode()"
-                    class="p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 rounded-lg border border-slate-200 dark:border-slate-700 transition-colors"
-                    aria-label="Toggle dark mode"
-                >
+<div class="flex items-center space-x-3">
 
-                    <svg
-                        id="sunIcon"
-                        class="w-4 h-4 hidden dark:block text-amber-400"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
-                        </path>
-                    </svg>
+<div class="p-2.5 bg-teal-700 text-white rounded-xl">
+<span>◷</span>
+</div>
 
-                    <svg
-                        id="moonIcon"
-                        class="w-4 h-4 block dark:hidden text-slate-600"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
-                        </path>
-                    </svg>
+<div>
+<h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+LEAD REMINDER
+</h1>
 
-                </button>
+<p class="text-xs text-slate-500 dark:text-slate-400">
+Never miss an important follow-up.
+</p>
+</div>
 
-            </div>
-        </div>
-    </div>
+</div>
+
+<div class="flex items-center space-x-2">
+
+<button onclick="toggleNotifications()"
+class="p-2 sm:px-3 sm:py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300">
+
+<span>🔔</span>
+<span class="hidden md:inline" id="notificationBtnText">Alerts Off</span>
+
+</button>
+
+<label class="p-2 sm:px-3 sm:py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium cursor-pointer text-slate-700 dark:text-slate-200">
+
+⬆ <span class="hidden sm:inline">Import</span>
+
+<input type="file"
+id="importFileInput"
+accept=".json"
+class="hidden"
+onchange="importData(event)">
+
+</label>
+
+<button onclick="exportData()"
+class="p-2 sm:px-3 sm:py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200">
+
+⬇ <span class="hidden sm:inline">Export</span>
+
+</button>
+
+<div class="hidden lg:flex items-center gap-2 px-2">
+
+<div class="text-right">
+
+<p id="currentUserName"
+class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+</p>
+
+<p id="currentUserEmail"
+class="text-[10px] text-slate-400">
+</p>
+
+</div>
+
+<button onclick="signOut()"
+class="px-2.5 py-1.5 text-xs font-semibold border border-slate-200 dark:border-slate-700 rounded-lg">
+Sign Out
+</button>
+
+</div>
+
+<button onclick="toggleDarkMode()"
+class="p-2 border border-slate-200 dark:border-slate-700 rounded-lg">
+☾
+</button>
+
+</div>
+</div>
+</div>
 </header>
 
-<!-- MAIN CONTAINER -->
+<!-- MAIN -->
 <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full space-y-8">
 
-    <!-- DASHBOARD SUMMARY CARDS -->
-    <section aria-label="Dashboard Overview">
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-
-            <!-- TOTAL -->
-            <div
-                onclick="setFilter('all')"
-                class="cursor-pointer bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-teal-600 dark:hover:border-teal-500 transition-all group shadow-xs"
-            >
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                        Total
-                    </span>
-
-                    <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                </div>
-
-                <div
-                    id="statTotal"
-                    class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-                    0
-                </div>
-
-                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-                    All lead records
-                </p>
-            </div>
-
-            <!-- TODAY -->
-            <div
-                onclick="setFilter('today')"
-                class="cursor-pointer bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-teal-600 dark:hover:border-teal-500 transition-all group shadow-xs"
-            >
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-medium text-teal-700 dark:text-teal-400 uppercase tracking-wider">
-                        Today
-                    </span>
-
-                    <span class="w-2 h-2 rounded-full bg-teal-600"></span>
-                </div>
-
-                <div
-                    id="statToday"
-                    class="text-2xl sm:text-3xl font-bold text-teal-700 dark:text-teal-400">
-                    0
-                </div>
-
-                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-                    Due today
-                </p>
-            </div>
-
-            <!-- TOMORROW -->
-            <div
-                onclick="setFilter('tomorrow')"
-                class="cursor-pointer bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-teal-600 dark:hover:border-teal-500 transition-all group shadow-xs"
-            >
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-medium text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                        Tomorrow
-                    </span>
-
-                    <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                </div>
-
-                <div
-                    id="statTomorrow"
-                    class="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-slate-200">
-                    0
-                </div>
-
-                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-                    Due tomorrow
-                </p>
-            </div>
-
-            <!-- UPCOMING -->
-            <div
-                onclick="setFilter('upcoming')"
-                class="cursor-pointer bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-teal-600 dark:hover:border-teal-500 transition-all group shadow-xs"
-            >
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                        Upcoming
-                    </span>
-
-                    <span class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600"></span>
-                </div>
-
-                <div
-                    id="statUpcoming"
-                    class="text-2xl sm:text-3xl font-bold text-slate-800 dark:text-slate-200">
-                    0
-                </div>
-
-                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-                    Scheduled future
-                </p>
-            </div>
-
-            <!-- OVERDUE -->
-            <div
-                onclick="setFilter('overdue')"
-                class="cursor-pointer bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-rose-500 transition-all group shadow-xs"
-            >
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-medium text-rose-600 dark:text-rose-400 uppercase tracking-wider">
-                        Overdue
-                    </span>
-
-                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                </div>
-
-                <div
-                    id="statOverdue"
-                    class="text-2xl sm:text-3xl font-bold text-rose-600 dark:text-rose-400">
-                    0
-                </div>
-
-                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-                    Action required
-                </p>
-            </div>
-
-            <!-- COMPLETED -->
-            <div
-                onclick="setFilter('completed')"
-                class="cursor-pointer bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 hover:border-emerald-500 transition-all group shadow-xs"
-            >
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                        Completed
-                    </span>
-
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                </div>
-
-                <div
-                    id="statCompleted"
-                    class="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400">
-                    0
-                </div>
-
-                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-                    Followed up
-                </p>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- ADD NEW REMINDER -->
-    <section
-        aria-labelledby="addReminderHeading"
-        class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-hidden transition-colors"
-    >
-
-        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
-
-            <div class="flex items-center space-x-2">
-                <h2
-                    id="addReminderHeading"
-                    class="text-base font-bold text-slate-900 dark:text-white"
-                >
-                    Add New Follow-Up Reminder
-                </h2>
-            </div>
-
-            <span class="text-xs text-slate-500 dark:text-slate-400">
-                * Required fields
-            </span>
-
-        </div>
-
-        <form
-            id="reminderForm"
-            onsubmit="handleFormSubmit(event)"
-            class="p-5 sm:p-6 space-y-5"
-            novalidate
-        >
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-
-                <!-- First Name -->
-                <div>
-                    <label
-                        for="firstName"
-                        class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
-                    >
-                        First Name <span class="text-rose-500">*</span>
-                    </label>
-
-                    <input
-                        type="text"
-                        id="firstName"
-                        placeholder="e.g. Sarah"
-                        required
-                        class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus-primary text-sm placeholder-slate-400"
-                    >
-
-                    <span
-                        id="firstNameError"
-                        class="text-xs text-rose-500 hidden mt-1"
-                    >
-                        First name is required
-                    </span>
-                </div>
-
-                <!-- Last Name -->
-                <div>
-                    <label
-                        for="lastName"
-                        class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
-                    >
-                        Last Name <span class="text-rose-500">*</span>
-                    </label>
-
-                    <input
-                        type="text"
-                        id="lastName"
-                        placeholder="e.g. Jenkins"
-                        required
-                        class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus-primary text-sm placeholder-slate-400"
-                    >
-
-                    <span
-                        id="lastNameError"
-                        class="text-xs text-rose-500 hidden mt-1"
-                    >
-                        Last name is required
-                    </span>
-                </div>
-
-                <!-- Reminder Date -->
-                <div>
-
-                    <div class="flex justify-between items-center mb-1.5">
-
-                        <label
-                            for="reminderDate"
-                            class="block text-xs font-semibold text-slate-700 dark:text-slate-300"
-                        >
-                            Reminder Date <span class="text-rose-500">*</span>
-                        </label>
-
-                        <div class="flex items-center space-x-1">
-
-                            <button
-                                type="button"
-                                onclick="setDateShortcut(0)"
-                                class="text-[11px] px-1.5 py-0.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-600 dark:text-slate-300 rounded border border-slate-200 dark:border-slate-600 transition-colors"
-                            >
-                                Today
-                            </button>
-
-                            <button
-                                type="button"
-                                onclick="setDateShortcut(1)"
-                                class="text-[11px] px-1.5 py-0.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-600 dark:text-slate-300 rounded border border-slate-200 dark:border-slate-600 transition-colors"
-                            >
-                                +1d
-                            </button>
-
-                            <button
-                                type="button"
-                                onclick="setDateShortcut(3)"
-                                class="text-[11px] px-1.5 py-0.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-600 dark:text-slate-300 rounded border border-slate-200 dark:border-slate-600 transition-colors"
-                            >
-                                +3d
-                            </button>
-
-                        </div>
-                    </div>
-
-                    <input
-                        type="date"
-                        id="reminderDate"
-                        required
-                        class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus-primary text-sm"
-                    >
-
-                    <span
-                        id="reminderDateError"
-                        class="text-xs text-rose-500 hidden mt-1"
-                    >
-                        Please select a date
-                    </span>
-
-                </div>
-
-                <!-- Phone -->
-                <div>
-
-                    <label
-                        for="phone"
-                        class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
-                    >
-                        Phone Number
-                    </label>
-
-                    <input
-                        type="tel"
-                        id="phone"
-                        placeholder="e.g. (555) 234-5678"
-                        class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus-primary text-sm placeholder-slate-400"
-                    >
-
-                    <span
-                        id="phoneError"
-                        class="text-xs text-rose-500 hidden mt-1"
-                    >
-                        Invalid phone format
-                    </span>
-
-                </div>
-
-                <!-- Email -->
-                <div class="md:col-span-1 lg:col-span-2">
-
-                    <label
-                        for="email"
-                        class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
-                    >
-                        Email Address
-                    </label>
-
-                    <input
-                        type="email"
-                        id="email"
-                        placeholder="e.g. sarah.j@example.com"
-                        class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus-primary text-sm placeholder-slate-400"
-                    >
-
-                    <span
-                        id="emailError"
-                        class="text-xs text-rose-500 hidden mt-1"
-                    >
-                        Please enter a valid email address
-                    </span>
-
-                </div>
-
-            </div>
-
-            <!-- Things to Remember -->
-            <div>
-
-                <label
-                    for="notes"
-                    class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
-                >
-                    Things to Remember <span class="text-rose-500">*</span>
-                </label>
-
-                <textarea
-                    id="notes"
-                    rows="3"
-                    required
-                    placeholder="Add details about what you need to remember..."
-                    class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white focus-primary text-sm resize-y placeholder-slate-400"
-                ></textarea>
-
-                <span
-                    id="notesError"
-                    class="text-xs text-rose-500 hidden mt-1"
-                >
-                    Please enter things to remember
-                </span>
-
-            </div>
-
-            <!-- Form Actions -->
-            <div class="flex items-center justify-end space-x-3 pt-1">
-
-                <button
-                    type="button"
-                    onclick="resetForm()"
-                    class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors"
-                >
-                    Clear
-                </button>
-
-                <button
-                    type="submit"
-                    class="px-5 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg shadow-xs transition-colors flex items-center space-x-1.5"
-                >
-
-                    <svg
-                        class="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M5 13l4 4L19 7">
-                        </path>
-                    </svg>
-
-                    <span>SAVE REMINDER</span>
-
-                </button>
-
-            </div>
-
-        </form>
-    </section>
-
-    <!-- YOUR REMINDERS -->
-    <section aria-labelledby="reminderListHeading" class="space-y-4">
-
-        <!-- Controls -->
-        <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-4 transition-colors">
-
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-
-                <div class="flex items-center space-x-2">
-
-                    <h2
-                        id="reminderListHeading"
-                        class="text-lg font-bold text-slate-900 dark:text-white"
-                    >
-                        Your Reminders
-                    </h2>
-
-                    <span
-                        id="listCountBadge"
-                        class="px-2 py-0.5 text-xs font-bold rounded-full bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-600"
-                    >
-                        0
-                    </span>
-
-                </div>
-
-                <!-- Search -->
-                <div class="relative flex-grow max-w-md">
-
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-
-                        <svg
-                            class="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z">
-                            </path>
-                        </svg>
-
-                    </div>
-
-                    <input
-                        type="text"
-                        id="searchInput"
-                        oninput="handleSearchInput()"
-                        placeholder="Search lead, phone, email, notes..."
-                        class="w-full pl-9 pr-8 py-1.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus-primary placeholder-slate-400"
-                    >
-
-                    <button
-                        id="clearSearchBtn"
-                        onclick="clearSearch()"
-                        class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hidden"
-                    >
-                        <svg
-                            class="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12">
-                            </path>
-                        </svg>
-                    </button>
-
-                </div>
-
-            </div>
-
-            <!-- Filters -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-700/80">
-
-                <div
-                    class="flex items-center space-x-1 overflow-x-auto pb-1 sm:pb-0 scrollbar-none"
-                    role="tablist"
-                >
-
-                    <button
-                        onclick="setFilter('all')"
-                        id="filter-all"
-                        class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors bg-teal-700 text-white"
-                    >
-                        All
-                    </button>
-
-                    <button
-                        onclick="setFilter('today')"
-                        id="filter-today"
-                        class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
-                    >
-                        Today
-                    </button>
-
-                    <button
-                        onclick="setFilter('tomorrow')"
-                        id="filter-tomorrow"
-                        class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
-                    >
-                        Tomorrow
-                    </button>
-
-                    <button
-                        onclick="setFilter('upcoming')"
-                        id="filter-upcoming"
-                        class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
-                    >
-                        Upcoming
-                    </button>
-
-                    <button
-                        onclick="setFilter('overdue')"
-                        id="filter-overdue"
-                        class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
-                    >
-                        Overdue
-                    </button>
-
-                    <button
-                        onclick="setFilter('completed')"
-                        id="filter-completed"
-                        class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
-                    >
-                        Completed
-                    </button>
-
-                </div>
-
-                <!-- Sort -->
-                <div class="flex items-center space-x-2 self-end sm:self-auto">
-
-                    <label
-                        for="sortSelect"
-                        class="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap"
-                    >
-                        Sort by:
-                    </label>
-
-                    <select
-                        id="sortSelect"
-                        onchange="handleSortChange(this.value)"
-                        class="px-2.5 py-1 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-800 dark:text-slate-200 focus-primary"
-                    >
-                        <option value="date-asc">Date (Earliest First)</option>
-                        <option value="date-desc">Date (Latest First)</option>
-                        <option value="name-asc">Lead Name (A-Z)</option>
-                        <option value="name-desc">Lead Name (Z-A)</option>
-                    </select>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- Reminder Cards -->
-        <div
-            id="reminderCardsContainer"
-            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-        ></div>
-
-        <!-- Empty State -->
-        <div
-            id="emptyState"
-            class="hidden bg-white dark:bg-slate-800 rounded-xl p-10 text-center border border-slate-200 dark:border-slate-700 transition-colors"
-        >
-
-            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center">
-
-                <svg
-                    class="w-6 h-6"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="1.5"
-                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
-                    </path>
-                </svg>
-
-            </div>
-
-            <h3
-                id="emptyStateTitle"
-                class="text-base font-bold text-slate-900 dark:text-white mb-1"
-            >
-                No reminders yet
-            </h3>
-
-            <p
-                id="emptyStateSubtitle"
-                class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-5"
-            >
-                Add your first lead reminder to get started.
-            </p>
-
-            <button
-                onclick="focusNewReminderForm()"
-                class="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs rounded-lg transition-all shadow-xs"
-            >
-                + Create Lead Reminder
-            </button>
-
-        </div>
-
-    </section>
+<!-- DASHBOARD -->
+<section>
+
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+
+<div onclick="setFilter('all')"
+class="cursor-pointer bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+
+<span class="text-xs text-slate-500">TOTAL</span>
+
+<div id="statTotal" class="text-2xl font-bold">0</div>
+
+<p class="text-[11px] text-slate-400">
+All lead records
+</p>
+
+</div>
+
+<div onclick="setFilter('today')"
+class="cursor-pointer bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+
+<span class="text-xs text-teal-700">TODAY</span>
+
+<div id="statToday"
+class="text-2xl font-bold text-teal-700">
+0
+</div>
+
+<p class="text-[11px] text-slate-400">
+Due today
+</p>
+
+</div>
+
+<div onclick="setFilter('tomorrow')"
+class="cursor-pointer bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+
+<span class="text-xs text-slate-500">TOMORROW</span>
+
+<div id="statTomorrow"
+class="text-2xl font-bold">
+0
+</div>
+
+<p class="text-[11px] text-slate-400">
+Due tomorrow
+</p>
+
+</div>
+
+<div onclick="setFilter('upcoming')"
+class="cursor-pointer bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+
+<span class="text-xs text-slate-500">UPCOMING</span>
+
+<div id="statUpcoming"
+class="text-2xl font-bold">
+0
+</div>
+
+<p class="text-[11px] text-slate-400">
+Scheduled future
+</p>
+
+</div>
+
+<div onclick="setFilter('overdue')"
+class="cursor-pointer bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+
+<span class="text-xs text-rose-600">OVERDUE</span>
+
+<div id="statOverdue"
+class="text-2xl font-bold text-rose-600">
+0
+</div>
+
+<p class="text-[11px] text-slate-400">
+Action required
+</p>
+
+</div>
+
+<div onclick="setFilter('completed')"
+class="cursor-pointer bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+
+<span class="text-xs text-emerald-600">COMPLETED</span>
+
+<div id="statCompleted"
+class="text-2xl font-bold text-emerald-600">
+0
+</div>
+
+<p class="text-[11px] text-slate-400">
+Followed up
+</p>
+
+</div>
+
+</div>
+</section>
+
+<!-- ADD REMINDER -->
+<section class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+
+<div class="px-5 py-4 border-b border-slate-200 dark:border-slate-700 flex justify-between">
+
+<h2 class="font-bold">
+Add New Follow-Up Reminder
+</h2>
+
+<span class="text-xs text-slate-500">
+* Required fields
+</span>
+
+</div>
+
+<form id="reminderForm"
+onsubmit="handleFormSubmit(event)"
+class="p-5 sm:p-6 space-y-5"
+novalidate>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+<div>
+<label class="block text-xs font-semibold mb-1.5">
+First Name *
+</label>
+
+<input id="firstName"
+required
+placeholder="e.g. Sarah"
+class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus-primary">
+
+<span id="firstNameError"
+class="hidden text-xs text-rose-500">
+First name is required
+</span>
+</div>
+
+<div>
+<label class="block text-xs font-semibold mb-1.5">
+Last Name *
+</label>
+
+<input id="lastName"
+required
+placeholder="e.g. Jenkins"
+class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus-primary">
+
+<span id="lastNameError"
+class="hidden text-xs text-rose-500">
+Last name is required
+</span>
+</div>
+
+<div>
+
+<div class="flex justify-between mb-1.5">
+
+<label class="text-xs font-semibold">
+Reminder Date *
+</label>
+
+<div>
+
+<button type="button"
+onclick="setDateShortcut(0)"
+class="text-[11px] px-1.5 py-0.5 border rounded">
+Today
+</button>
+
+<button type="button"
+onclick="setDateShortcut(1)"
+class="text-[11px] px-1.5 py-0.5 border rounded">
++1d
+</button>
+
+<button type="button"
+onclick="setDateShortcut(3)"
+class="text-[11px] px-1.5 py-0.5 border rounded">
++3d
+</button>
+
+</div>
+</div>
+
+<input id="reminderDate"
+type="date"
+required
+class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus-primary">
+
+<span id="reminderDateError"
+class="hidden text-xs text-rose-500">
+Please select a date
+</span>
+
+</div>
+
+<div>
+
+<label class="block text-xs font-semibold mb-1.5">
+Phone Number
+</label>
+
+<input id="phone"
+type="tel"
+placeholder="e.g. (555) 234-5678"
+class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus-primary">
+
+<span id="phoneError"
+class="hidden text-xs text-rose-500">
+Invalid phone format
+</span>
+
+</div>
+
+<div class="md:col-span-1 lg:col-span-2">
+
+<label class="block text-xs font-semibold mb-1.5">
+Email Address
+</label>
+
+<input id="email"
+type="email"
+placeholder="e.g. sarah.j@example.com"
+class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus-primary">
+
+<span id="emailError"
+class="hidden text-xs text-rose-500">
+Please enter a valid email address
+</span>
+
+</div>
+
+</div>
+
+<div>
+
+<label class="block text-xs font-semibold mb-1.5">
+Things to Remember *
+</label>
+
+<textarea id="notes"
+rows="3"
+required
+placeholder="Add details about what you need to remember..."
+class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus-primary"></textarea>
+
+<span id="notesError"
+class="hidden text-xs text-rose-500">
+Please enter things to remember
+</span>
+
+</div>
+
+<div class="flex justify-end gap-3">
+
+<button type="button"
+onclick="resetForm()"
+class="px-4 py-2 text-xs font-semibold border rounded-lg">
+Clear
+</button>
+
+<button type="submit"
+class="px-5 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg">
+✓ SAVE REMINDER
+</button>
+
+</div>
+
+</form>
+</section>
+
+<!-- REMINDER LIST -->
+<section class="space-y-4">
+
+<div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4">
+
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+
+<div class="flex items-center gap-2">
+
+<h2 class="text-lg font-bold">
+Your Reminders
+</h2>
+
+<span id="listCountBadge"
+class="px-2 py-0.5 text-xs font-bold rounded-full bg-slate-100 dark:bg-slate-700">
+0
+</span>
+
+</div>
+
+<div class="relative max-w-md w-full">
+
+<input id="searchInput"
+oninput="handleSearchInput()"
+placeholder="Search lead, phone, email, notes..."
+class="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus-primary">
+
+<button id="clearSearchBtn"
+onclick="clearSearch()"
+class="hidden absolute right-2 top-1">
+×
+</button>
+
+</div>
+</div>
+
+<div class="flex flex-col sm:flex-row justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-700">
+
+<div class="flex gap-1 overflow-x-auto">
+
+<button onclick="setFilter('all')"
+id="filter-all"
+class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
+All
+</button>
+
+<button onclick="setFilter('today')"
+id="filter-today"
+class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
+Today
+</button>
+
+<button onclick="setFilter('tomorrow')"
+id="filter-tomorrow"
+class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
+Tomorrow
+</button>
+
+<button onclick="setFilter('upcoming')"
+id="filter-upcoming"
+class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
+Upcoming
+</button>
+
+<button onclick="setFilter('overdue')"
+id="filter-overdue"
+class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
+Overdue
+</button>
+
+<button onclick="setFilter('completed')"
+id="filter-completed"
+class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">
+Completed
+</button>
+
+</div>
+
+<div class="flex items-center gap-2">
+
+<label class="text-xs text-slate-500">
+Sort by:
+</label>
+
+<select id="sortSelect"
+onchange="handleSortChange(this.value)"
+class="px-2.5 py-1 bg-slate-50 dark:bg-slate-900 border rounded-lg text-xs">
+
+<option value="date-asc">
+Date (Earliest First)
+</option>
+
+<option value="date-desc">
+Date (Latest First)
+</option>
+
+<option value="name-asc">
+Lead Name (A-Z)
+</option>
+
+<option value="name-desc">
+Lead Name (Z-A)
+</option>
+
+</select>
+
+</div>
+
+</div>
+</div>
+
+<div id="reminderCardsContainer"
+class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+</div>
+
+<div id="emptyState"
+class="hidden bg-white dark:bg-slate-800 rounded-xl p-10 text-center border border-slate-200 dark:border-slate-700">
+
+<div class="text-4xl mb-3">
+📋
+</div>
+
+<h3 id="emptyStateTitle"
+class="font-bold mb-1">
+No reminders yet
+</h3>
+
+<p id="emptyStateSubtitle"
+class="text-xs text-slate-500 mb-5">
+</p>
+
+<button onclick="focusNewReminderForm()"
+class="px-4 py-2 bg-teal-700 text-white font-semibold text-xs rounded-lg">
++ Create Lead Reminder
+</button>
+
+</div>
+
+</section>
 
 </main>
 
 <!-- TOAST -->
-<div
-    id="toastContainer"
-    class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"
-></div>
+<div id="toastContainer"
+class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none">
+</div>
 
 <!-- EDIT MODAL -->
-<div
-    id="editModal"
-    class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-custom transition-opacity"
->
+<div id="editModal"
+class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60">
 
-    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 max-w-lg w-full overflow-hidden">
+<div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl max-w-lg w-full p-5">
 
-        <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
+<div class="flex justify-between mb-4">
 
-            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+<h3 class="font-bold">
+Edit Reminder
+</h3>
 
-                <svg
-                    class="w-4 h-4 text-teal-700 dark:text-teal-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
-                    </path>
-                </svg>
+<button onclick="closeEditModal()">
+✕
+</button>
 
-                Edit Reminder
-            </h3>
+</div>
 
-            <button
-                onclick="closeEditModal()"
-                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg"
-            >
-                <svg
-                    class="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M6 18L18 6M6 6l12 12">
-                    </path>
-                </svg>
-            </button>
+<form id="editForm"
+onsubmit="handleEditSubmit(event)"
+class="space-y-3">
 
-        </div>
+<input type="hidden"
+id="editReminderId">
 
-        <form
-            id="editForm"
-            onsubmit="handleEditSubmit(event)"
-            class="p-5 space-y-3.5"
-        >
+<div class="grid grid-cols-2 gap-3">
 
-            <input type="hidden" id="editReminderId">
+<input id="editFirstName"
+required
+class="px-3 py-2 border rounded-lg text-sm"
+placeholder="First Name">
 
-            <div class="grid grid-cols-2 gap-3">
+<input id="editLastName"
+required
+class="px-3 py-2 border rounded-lg text-sm"
+placeholder="Last Name">
 
-                <div>
-                    <label
-                        for="editFirstName"
-                        class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
-                    >
-                        First Name *
-                    </label>
+</div>
 
-                    <input
-                        type="text"
-                        id="editFirstName"
-                        required
-                        class="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white focus-primary"
-                    >
-                </div>
+<div class="grid grid-cols-2 gap-3">
 
-                <div>
-                    <label
-                        for="editLastName"
-                        class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
-                    >
-                        Last Name *
-                    </label>
+<input id="editPhone"
+class="px-3 py-2 border rounded-lg text-sm"
+placeholder="Phone">
 
-                    <input
-                        type="text"
-                        id="editLastName"
-                        required
-                        class="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white focus-primary"
-                    >
-                </div>
+<input id="editReminderDate"
+type="date"
+required
+class="px-3 py-2 border rounded-lg text-sm">
 
-            </div>
+</div>
 
-            <div class="grid grid-cols-2 gap-3">
+<input id="editEmail"
+type="email"
+class="w-full px-3 py-2 border rounded-lg text-sm"
+placeholder="Email">
 
-                <div>
-                    <label
-                        for="editPhone"
-                        class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
-                    >
-                        Phone
-                    </label>
+<textarea id="editNotes"
+required
+rows="3"
+class="w-full px-3 py-2 border rounded-lg text-sm"
+placeholder="Things to Remember"></textarea>
 
-                    <input
-                        type="tel"
-                        id="editPhone"
-                        class="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white focus-primary"
-                    >
-                </div>
+<div class="flex justify-end gap-2">
 
-                <div>
-                    <label
-                        for="editReminderDate"
-                        class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
-                    >
-                        Reminder Date *
-                    </label>
+<button type="button"
+onclick="closeEditModal()"
+class="px-4 py-2 text-xs border rounded-lg">
+Cancel
+</button>
 
-                    <input
-                        type="date"
-                        id="editReminderDate"
-                        required
-                        class="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white focus-primary"
-                    >
-                </div>
+<button
+class="px-4 py-2 text-xs text-white bg-teal-700 rounded-lg">
+Save Changes
+</button>
 
-            </div>
+</div>
 
-            <div>
-                <label
-                    for="editEmail"
-                    class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
-                >
-                    Email
-                </label>
-
-                <input
-                    type="email"
-                    id="editEmail"
-                    class="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white focus-primary"
-                >
-            </div>
-
-            <div>
-
-                <label
-                    for="editNotes"
-                    class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
-                >
-                    Things to Remember *
-                </label>
-
-                <textarea
-                    id="editNotes"
-                    rows="3"
-                    required
-                    class="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white focus-primary"
-                ></textarea>
-
-            </div>
-
-            <div class="flex justify-end space-x-2 pt-2">
-
-                <button
-                    type="button"
-                    onclick="closeEditModal()"
-                    class="px-4 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 rounded-lg transition-colors"
-                >
-                    Cancel
-                </button>
-
-                <button
-                    type="submit"
-                    class="px-4 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors shadow-xs"
-                >
-                    Save Changes
-                </button>
-
-            </div>
-
-        </form>
-
-    </div>
+</form>
+</div>
 </div>
 
 <!-- RESCHEDULE MODAL -->
-<div
-    id="rescheduleModal"
-    class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-custom transition-opacity"
->
+<div id="rescheduleModal"
+class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60">
 
-    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 max-w-sm w-full p-5 text-left space-y-4">
+<div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl max-w-sm w-full p-5">
 
-        <div class="flex items-center justify-between">
+<div class="flex justify-between mb-3">
 
-            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+<h3 class="font-bold">
+Reschedule Lead
+</h3>
 
-                <svg
-                    class="w-4 h-4 text-slate-600 dark:text-slate-300"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
-                    </path>
-                </svg>
+<button onclick="closeRescheduleModal()">
+✕
+</button>
 
-                Reschedule Lead
-            </h3>
+</div>
 
-            <button
-                onclick="closeRescheduleModal()"
-                class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-            >
-                <svg
-                    class="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M6 18L18 6M6 6l12 12">
-                    </path>
-                </svg>
-            </button>
+<p id="rescheduleLeadName"
+class="text-xs mb-3">
+</p>
 
-        </div>
+<input id="rescheduleDateField"
+type="date"
+class="w-full px-3 py-2 border rounded-lg text-sm">
 
-        <p
-            id="rescheduleLeadName"
-            class="text-xs font-medium text-slate-600 dark:text-slate-300"
-        >
-            Rescheduling follow-up for Lead
-        </p>
+<div class="grid grid-cols-3 gap-2 mt-2">
 
-        <div>
+<button onclick="applyReschedulePreset(0)"
+class="px-2 py-1 border rounded text-xs">
+Today
+</button>
 
-            <label
-                for="rescheduleDateField"
-                class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1"
-            >
-                New Date
-            </label>
+<button onclick="applyReschedulePreset(1)"
+class="px-2 py-1 border rounded text-xs">
++1 Day
+</button>
 
-            <input
-                type="date"
-                id="rescheduleDateField"
-                class="w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white focus-primary"
-            >
+<button onclick="applyReschedulePreset(7)"
+class="px-2 py-1 border rounded text-xs">
++1 Week
+</button>
 
-        </div>
+</div>
 
-        <div class="space-y-1">
+<div class="flex justify-end gap-2 mt-4">
 
-            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                Quick Presets
-            </span>
+<button onclick="closeRescheduleModal()"
+class="px-3 py-2 text-xs border rounded">
+Cancel
+</button>
 
-            <div class="grid grid-cols-3 gap-1.5">
+<button onclick="saveReschedule()"
+class="px-4 py-2 text-xs text-white bg-teal-700 rounded">
+Confirm
+</button>
 
-                <button
-                    type="button"
-                    onclick="applyReschedulePreset(0)"
-                    class="px-2 py-1 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-200 text-xs rounded border border-slate-200 dark:border-slate-600 transition-colors"
-                >
-                    Today
-                </button>
+</div>
 
-                <button
-                    type="button"
-                    onclick="applyReschedulePreset(1)"
-                    class="px-2 py-1 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-200 text-xs rounded border border-slate-200 dark:border-slate-600 transition-colors"
-                >
-                    +1 Day
-                </button>
-
-                <button
-                    type="button"
-                    onclick="applyReschedulePreset(7)"
-                    class="px-2 py-1 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-700 dark:text-slate-200 text-xs rounded border border-slate-200 dark:border-slate-600 transition-colors"
-                >
-                    +1 Week
-                </button>
-
-            </div>
-        </div>
-
-        <div class="flex justify-end space-x-2 pt-2">
-
-            <button
-                type="button"
-                onclick="closeRescheduleModal()"
-                class="px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 rounded-lg"
-            >
-                Cancel
-            </button>
-
-            <button
-                type="button"
-                onclick="saveReschedule()"
-                class="px-4 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg shadow-xs"
-            >
-                Confirm
-            </button>
-
-        </div>
-
-    </div>
+</div>
 </div>
 
 <!-- DELETE MODAL -->
-<div
-    id="deleteModal"
-    class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-custom transition-opacity"
->
+<div id="deleteModal"
+class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60">
 
-    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 max-w-sm w-full p-5 text-center space-y-3">
+<div class="bg-white dark:bg-slate-800 rounded-xl shadow-xl max-w-sm w-full p-5 text-center">
 
-        <div class="w-10 h-10 mx-auto rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center border border-rose-100 dark:border-rose-900">
+<div class="text-3xl mb-2">
+🗑
+</div>
 
-            <svg
-                class="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-            >
-                <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.998-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
-                </path>
-            </svg>
+<h3 class="font-bold">
+Delete this reminder?
+</h3>
 
-        </div>
+<p id="deleteModalLeadText"
+class="text-xs text-slate-500 mt-1">
+</p>
 
-        <div>
+<div class="flex justify-center gap-2 mt-4">
 
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">
-                Delete this reminder?
-            </h3>
+<button onclick="closeDeleteModal()"
+class="px-4 py-2 text-xs border rounded">
+Cancel
+</button>
 
-            <p
-                id="deleteModalLeadText"
-                class="text-xs text-slate-500 dark:text-slate-400 mt-1"
-            >
-                This action cannot be undone.
-            </p>
+<button onclick="confirmDeleteReminder()"
+class="px-4 py-2 text-xs text-white bg-rose-600 rounded">
+Delete
+</button>
 
-        </div>
+</div>
 
-        <div class="flex items-center justify-center space-x-2 pt-1">
-
-            <button
-                type="button"
-                onclick="closeDeleteModal()"
-                class="px-4 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 rounded-lg transition-colors"
-            >
-                Cancel
-            </button>
-
-            <button
-                type="button"
-                onclick="confirmDeleteReminder()"
-                class="px-4 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-xs transition-colors"
-            >
-                Delete
-            </button>
-
-        </div>
-
-    </div>
+</div>
 </div>
 
 <!-- FOOTER -->
-<footer class="bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 py-5 mt-12 transition-colors">
+<footer class="bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 py-5 mt-12">
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
+<div class="max-w-7xl mx-auto px-4 flex justify-between text-xs text-slate-500 gap-2">
 
-        <p>
-            © <span id="currentYear"></span> LEAD REMINDER.
-            Professional follow-up management.
-        </p>
+<p>
+© <span id="currentYear"></span>
+LEAD REMINDER.
+Professional follow-up management.
+</p>
 
-        <p class="flex items-center gap-1.5">
+<p>
+<span id="storageStatus">
+Cloud Database Connected
+</span>
 
-            <span id="storageStatus">
-                Cloud Database Connected
-            </span>
+<span id="storageDot"
+class="inline-block w-2 h-2 rounded-full bg-emerald-500">
+</span>
 
-            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+</p>
 
-        </p>
-
-    </div>
+</div>
 </footer>
 
-<!-- JAVASCRIPT APPLICATION LOGIC -->
+<!-- JAVASCRIPT -->
 <script>
 
-let reminders = [];
-let currentFilter = 'all';
-let searchQuery = '';
-let sortBy = 'date-asc';
-let activeDeleteId = null;
-let activeRescheduleId = null;
-let notificationsEnabled = false;
-let currentUser = null;
-let appInitialized = false;
-let isSignUpMode = false;
+let reminders=[];
+let currentFilter='all';
+let searchQuery='';
+let sortBy='date-asc';
+let activeDeleteId=null;
+let activeRescheduleId=null;
+let notificationsEnabled=false;
+let currentUser=null;
+let appInitialized=false;
+let isSignUpMode=false;
 
-const authScreen = document.getElementById('authScreen');
-const authForm = document.getElementById('authForm');
-const authTitle = document.getElementById('authTitle');
-const authSubtitle = document.getElementById('authSubtitle');
-const authName = document.getElementById('authName');
-const authEmail = document.getElementById('authEmail');
-const authPassword = document.getElementById('authPassword');
-const authConfirmPassword = document.getElementById('authConfirmPassword');
-const togglePasswordBtn = document.getElementById('togglePasswordBtn');
-const toggleConfirmPasswordBtn = document.getElementById('toggleConfirmPasswordBtn');
-const confirmPasswordField = document.getElementById('confirmPasswordField');
-const confirmPasswordError = document.getElementById('confirmPasswordError');
-const passwordRequirements = document.getElementById('passwordRequirements');
-const reqLength = document.getElementById('reqLength');
-const reqUpper = document.getElementById('reqUpper');
-const reqLower = document.getElementById('reqLower');
-const reqNumber = document.getElementById('reqNumber');
-const reqSpecial = document.getElementById('reqSpecial');
-const nameField = document.getElementById('nameField');
-const authSubmitBtn = document.getElementById('authSubmitBtn');
-const authToggleBtn = document.getElementById('authToggleBtn');
-const authMessage = document.getElementById('authMessage');
+const $=id=>document.getElementById(id);
 
-window.addEventListener('DOMContentLoaded', async () => {
+const authScreen=$('authScreen');
+const authForm=$('authForm');
+const authTitle=$('authTitle');
+const authSubtitle=$('authSubtitle');
+const authName=$('authName');
+const authEmail=$('authEmail');
+const authPassword=$('authPassword');
+const authConfirmPassword=$('authConfirmPassword');
+const togglePasswordBtn=$('togglePasswordBtn');
+const toggleConfirmPasswordBtn=$('toggleConfirmPasswordBtn');
+const confirmPasswordField=$('confirmPasswordField');
+const confirmPasswordError=$('confirmPasswordError');
+const passwordRequirements=$('passwordRequirements');
+const nameField=$('nameField');
+const authSubmitBtn=$('authSubmitBtn');
+const authToggleBtn=$('authToggleBtn');
+const authMessage=$('authMessage');
 
-    document.getElementById('currentYear').textContent =
-        new Date().getFullYear();
+const reqLength=$('reqLength');
+const reqUpper=$('reqUpper');
+const reqLower=$('reqLower');
+const reqNumber=$('reqNumber');
+const reqSpecial=$('reqSpecial');
 
-    document.getElementById('reminderDate').value =
-        getTodayString();
+const statTotal=$('statTotal');
+const statToday=$('statToday');
+const statTomorrow=$('statTomorrow');
+const statUpcoming=$('statUpcoming');
+const statOverdue=$('statOverdue');
+const statCompleted=$('statCompleted');
 
-    initDarkMode();
-    setupAuthUI();
-    updateNotificationBtnUI();
+const editModal=$('editModal');
+const editReminderId=$('editReminderId');
+const editFirstName=$('editFirstName');
+const editLastName=$('editLastName');
+const editPhone=$('editPhone');
+const editEmail=$('editEmail');
+const editReminderDate=$('editReminderDate');
+const editNotes=$('editNotes');
 
-    await checkAuthSession();
+const rescheduleModal=$('rescheduleModal');
+const rescheduleLeadName=$('rescheduleLeadName');
+const rescheduleDateField=$('rescheduleDateField');
+
+const deleteModal=$('deleteModal');
+const deleteModalLeadText=$('deleteModalLeadText');
+
+window.addEventListener('DOMContentLoaded',async()=>{
+
+$('currentYear').textContent=new Date().getFullYear();
+
+$('reminderDate').value=getTodayString();
+
+initDarkMode();
+
+setupAuthUI();
+
+updateNotificationBtnUI();
+
+await checkAuthSession();
+
 });
 
-function setupAuthUI() {
+function setupAuthUI(){
 
-    togglePasswordBtn.onclick = () => {
+togglePasswordBtn.onclick=()=>{
 
-        const showPassword = authPassword.type === 'text';
+authPassword.type=
+authPassword.type==='text'
+?'password'
+:'text';
 
-        authPassword.type =
-            showPassword ? 'password' : 'text';
+togglePasswordBtn.textContent=
+authPassword.type==='text'
+?'Hide'
+:'Show';
 
-        togglePasswordBtn.textContent =
-            showPassword ? 'Show' : 'Hide';
-    };
+};
 
-    toggleConfirmPasswordBtn.onclick = () => {
+toggleConfirmPasswordBtn.onclick=()=>{
 
-        const showPassword =
-            authConfirmPassword.type === 'text';
+authConfirmPassword.type=
+authConfirmPassword.type==='text'
+?'password'
+:'text';
 
-        authConfirmPassword.type =
-            showPassword ? 'password' : 'text';
+toggleConfirmPasswordBtn.textContent=
+authConfirmPassword.type==='text'
+?'Hide'
+:'Show';
 
-        toggleConfirmPasswordBtn.textContent =
-            showPassword ? 'Show' : 'Hide';
-    };
+};
 
-    authPassword.addEventListener('input', () => {
+authPassword.addEventListener('input',()=>{
 
-        if (isSignUpMode) {
-            updatePasswordRequirements();
-        }
-    });
+if(isSignUpMode)
+updatePasswordRequirements();
 
-    authToggleBtn.onclick = () => {
+});
 
-        isSignUpMode = !isSignUpMode;
+authConfirmPassword.addEventListener('input',()=>{
 
-        authMessage.classList.add('hidden');
-        confirmPasswordError.classList.add('hidden');
+if(isSignUpMode)
+validatePasswordMatch(false);
 
-        authForm.reset();
+});
 
-        authPassword.type = 'password';
-        authConfirmPassword.type = 'password';
+authToggleBtn.onclick=toggleAuthMode;
 
-        togglePasswordBtn.textContent = 'Show';
-        toggleConfirmPasswordBtn.textContent = 'Show';
+authForm.addEventListener('submit',handleAuthSubmit);
 
-        if (isSignUpMode) {
-
-            authTitle.textContent = 'Create Account';
-
-            authSubtitle.textContent =
-                'Create your account to manage reminders.';
-
-            nameField.classList.remove('hidden');
-            authName.required = true;
-
-            confirmPasswordField.classList.remove('hidden');
-            authConfirmPassword.required = true;
-
-            passwordRequirements.classList.remove('hidden');
-
-            authPassword.autocomplete = 'new-password';
-
-            authSubmitBtn.textContent = 'Sign Up';
-
-            authToggleBtn.textContent =
-                'Already have an account? Sign In';
-
-            updatePasswordRequirements();
-
-        } else {
-
-            authTitle.textContent = 'Sign In';
-
-            authSubtitle.textContent =
-                'Sign in to manage your reminders.';
-
-            nameField.classList.add('hidden');
-            authName.required = false;
-
-            confirmPasswordField.classList.add('hidden');
-            authConfirmPassword.required = false;
-
-            passwordRequirements.classList.add('hidden');
-
-            authPassword.autocomplete =
-                'current-password';
-
-            authSubmitBtn.textContent = 'Sign In';
-
-            authToggleBtn.textContent =
-                "Don't have an account? Sign Up";
-        }
-    };
-
-    authForm.addEventListener('submit', handleAuthSubmit);
-
-    authConfirmPassword.addEventListener('input', () => {
-
-        if (isSignUpMode) {
-            validatePasswordMatch(false);
-        }
-    });
 }
 
-function showAuthMessage(message, isError = true) {
+function toggleAuthMode(){
 
-    authMessage.textContent = message;
+isSignUpMode=!isSignUpMode;
 
-    authMessage.classList.remove(
-        'hidden',
-        'text-red-600',
-        'text-green-600'
-    );
+authMessage.classList.add('hidden');
 
-    authMessage.classList.add(
-        isError ? 'text-red-600' : 'text-green-600'
-    );
+confirmPasswordError.classList.add('hidden');
+
+authForm.reset();
+
+authPassword.type='password';
+
+authConfirmPassword.type='password';
+
+togglePasswordBtn.textContent='Show';
+
+toggleConfirmPasswordBtn.textContent='Show';
+
+if(isSignUpMode){
+
+authTitle.textContent='Create Account';
+
+authSubtitle.textContent=
+'Create your account to manage reminders.';
+
+nameField.classList.remove('hidden');
+
+authName.required=true;
+
+confirmPasswordField.classList.remove('hidden');
+
+authConfirmPassword.required=true;
+
+passwordRequirements.classList.remove('hidden');
+
+authPassword.autocomplete='new-password';
+
+authSubmitBtn.textContent='Sign Up';
+
+authToggleBtn.textContent=
+'Already have an account? Sign In';
+
+updatePasswordRequirements();
+
+}else{
+
+authTitle.textContent='Sign In';
+
+authSubtitle.textContent=
+'Sign in to manage your reminders.';
+
+nameField.classList.add('hidden');
+
+authName.required=false;
+
+confirmPasswordField.classList.add('hidden');
+
+authConfirmPassword.required=false;
+
+passwordRequirements.classList.add('hidden');
+
+authPassword.autocomplete=
+'current-password';
+
+authSubmitBtn.textContent='Sign In';
+
+authToggleBtn.textContent=
+"Don't have an account? Sign Up";
+
 }
 
-function updatePasswordRequirements() {
-
-    if (!isSignUpMode) return;
-
-    const password = authPassword.value;
-
-    const checks = {
-        length: password.length >= 8,
-        upper: /[A-Z]/.test(password),
-        lower: /[a-z]/.test(password),
-        number: /[0-9]/.test(password),
-        special: /[^A-Za-z0-9]/.test(password)
-    };
-
-    const items = [
-        [reqLength, checks.length],
-        [reqUpper, checks.upper],
-        [reqLower, checks.lower],
-        [reqNumber, checks.number],
-        [reqSpecial, checks.special]
-    ];
-
-    items.forEach(([element, valid]) => {
-
-        element.classList.toggle(
-            'text-emerald-600',
-            valid
-        );
-
-        element.classList.toggle(
-            'text-slate-500',
-            !valid
-        );
-
-        const text =
-            element.textContent.replace(/^[✓•]\s*/, '');
-
-        element.textContent =
-            (valid ? '✓ ' : '• ') + text;
-    });
 }
 
-function validatePasswordStrength(showMessage = true) {
+function showAuthMessage(message,isError=true){
 
-    if (!isSignUpMode) return true;
+authMessage.textContent=message;
 
-    const password = authPassword.value;
+authMessage.classList.remove(
+'hidden',
+'text-red-600',
+'text-green-600'
+);
 
-    const valid =
-        password.length >= 8 &&
-        /[A-Z]/.test(password) &&
-        /[a-z]/.test(password) &&
-        /[0-9]/.test(password) &&
-        /[^A-Za-z0-9]/.test(password);
+authMessage.classList.add(
+isError
+?'text-red-600'
+:'text-green-600'
+);
 
-    if (!valid && showMessage) {
-
-        updatePasswordRequirements();
-
-        showAuthMessage(
-            'Please meet all password requirements.'
-        );
-    }
-
-    return valid;
 }
 
-function validatePasswordMatch(showMessage = true) {
+function updatePasswordRequirements(){
 
-    if (!isSignUpMode) return true;
+if(!isSignUpMode)
+return;
 
-    const valid =
-        authPassword.value === authConfirmPassword.value;
+const password=authPassword.value;
 
-    if (!valid && showMessage) {
-        confirmPasswordError.classList.remove('hidden');
-    } else {
-        confirmPasswordError.classList.add('hidden');
-    }
+const checks={
+length:password.length>=8,
+upper:/[A-Z]/.test(password),
+lower:/[a-z]/.test(password),
+number:/[0-9]/.test(password),
+special:/[^A-Za-z0-9]/.test(password)
+};
 
-    return valid;
+[
+[reqLength,checks.length],
+[reqUpper,checks.upper],
+[reqLower,checks.lower],
+[reqNumber,checks.number],
+[reqSpecial,checks.special]
+].forEach(([element,valid])=>{
+
+element.classList.toggle(
+'text-emerald-600',
+valid
+);
+
+element.classList.toggle(
+'text-slate-500',
+!valid
+);
+
+element.textContent=
+(valid?'✓ ':'• ')+
+element.textContent.replace(/^[✓•]\s*/,'');
+
+});
+
 }
 
-async function handleAuthSubmit(event) {
+function validatePasswordStrength(show=true){
 
-    event.preventDefault();
+if(!isSignUpMode)
+return true;
 
-    const email =
-        authEmail.value.trim();
+const password=authPassword.value;
 
-    const password =
-        authPassword.value;
+const valid=
+password.length>=8 &&
+/[A-Z]/.test(password) &&
+/[a-z]/.test(password) &&
+/[0-9]/.test(password) &&
+/[^A-Za-z0-9]/.test(password);
 
-    const name =
-        authName.value.trim();
+if(!valid&&show){
 
-    if (isSignUpMode) {
+updatePasswordRequirements();
 
-        if (!name) {
-            showAuthMessage(
-                'Please enter your name.'
-            );
-            return;
-        }
+showAuthMessage(
+'Please meet all password requirements.'
+);
 
-        if (!validatePasswordStrength(true)) {
-            return;
-        }
-
-        if (!validatePasswordMatch(true)) {
-
-            showAuthMessage(
-                'Passwords do not match.'
-            );
-
-            return;
-        }
-    }
-
-    authSubmitBtn.disabled = true;
-
-    authSubmitBtn.textContent =
-        isSignUpMode
-            ? 'Creating Account...'
-            : 'Signing In...';
-
-    authMessage.classList.add('hidden');
-
-    try {
-
-        if (isSignUpMode) {
-
-            const { data, error } =
-                await supabaseClient.auth.signUp({
-                    email,
-                    password,
-                    options: {
-                        data: {
-                            full_name: name
-                        }
-                    }
-                });
-
-            if (error) throw error;
-
-            if (data.session) {
-
-                showAuthMessage(
-                    'Account created successfully.',
-                    false
-                );
-
-            } else {
-
-                showAuthMessage(
-                    'Account created. Please check your email to confirm your account, then sign in.',
-                    false
-                );
-            }
-
-        } else {
-
-            const { error } =
-                await supabaseClient.auth.signInWithPassword({
-                    email,
-                    password
-                });
-
-            if (error) throw error;
-
-            showAuthMessage(
-                'Signed in successfully.',
-                false
-            );
-        }
-
-    } catch (error) {
-
-        console.error(error);
-
-        showAuthMessage(
-            friendlyAuthError(error)
-        );
-
-    } finally {
-
-        authSubmitBtn.disabled = false;
-
-        authSubmitBtn.textContent =
-            isSignUpMode ? 'Sign Up' : 'Sign In';
-    }
 }
 
-function friendlyAuthError(error) {
+return valid;
 
-    const message =
-        (error?.message || '').toLowerCase();
-
-    if (message.includes('invalid login credentials')) {
-        return 'Incorrect email or password.';
-    }
-
-    if (message.includes('user already registered')) {
-        return 'An account with this email already exists. Please sign in.';
-    }
-
-    if (message.includes('email not confirmed')) {
-        return 'Please confirm your email before signing in.';
-    }
-
-    return error?.message ||
-        'Something went wrong. Please try again.';
 }
 
-async function checkAuthSession() {
+function validatePasswordMatch(show=true){
 
-    try {
+if(!isSignUpMode)
+return true;
 
-        const { data, error } =
-            await supabaseClient.auth.getSession();
+const valid=
+authPassword.value===
+authConfirmPassword.value;
 
-        if (error) throw error;
+if(!valid&&show){
 
-        if (data.session?.user) {
+confirmPasswordError.classList.remove(
+'hidden'
+);
 
-            await signedIn(
-                data.session.user
-            );
+}else{
 
-        } else {
+confirmPasswordError.classList.add(
+'hidden'
+);
 
-            signedOut();
-        }
+}
 
-    } catch (error) {
+return valid;
 
-        console.error(error);
+}
 
-        signedOut();
+async function handleAuthSubmit(event){
 
-        showToast(
-            'Unable to check your login session.',
-            'error'
-        );
-    }
+event.preventDefault();
+
+const email=authEmail.value.trim();
+
+const password=authPassword.value;
+
+const name=authName.value.trim();
+
+if(isSignUpMode){
+
+if(!name){
+
+showAuthMessage(
+'Please enter your name.'
+);
+
+return;
+
+}
+
+if(!validatePasswordStrength(true))
+return;
+
+if(!validatePasswordMatch(true)){
+
+showAuthMessage(
+'Passwords do not match.'
+);
+
+return;
+
+}
+
+}
+
+authSubmitBtn.disabled=true;
+
+authSubmitBtn.textContent=
+isSignUpMode
+?'Creating Account...'
+:'Signing In...';
+
+try{
+
+if(isSignUpMode){
+
+const{data,error}=
+await supabaseClient.auth.signUp({
+
+email,
+password,
+
+options:{
+data:{
+full_name:name
+}
+}
+
+});
+
+if(error)
+throw error;
+
+showAuthMessage(
+data.session
+?'Account created successfully.'
+:'Account created. Please check your email to confirm your account, then sign in.',
+false
+);
+
+}else{
+
+const{error}=
+await supabaseClient.auth.signInWithPassword({
+email,
+password
+});
+
+if(error)
+throw error;
+
+showAuthMessage(
+'Signed in successfully.',
+false
+);
+
+}
+
+}catch(error){
+
+console.error(error);
+
+showAuthMessage(
+friendlyAuthError(error)
+);
+
+}finally{
+
+authSubmitBtn.disabled=false;
+
+authSubmitBtn.textContent=
+isSignUpMode
+?'Sign Up'
+:'Sign In';
+
+}
+
+}
+
+function friendlyAuthError(error){
+
+const message=
+(error?.message||'').toLowerCase();
+
+if(message.includes('invalid login credentials'))
+return'Incorrect email or password.';
+
+if(message.includes('user already registered'))
+return'An account with this email already exists. Please sign in.';
+
+if(message.includes('email not confirmed'))
+return'Please confirm your email before signing in.';
+
+return error?.message||
+'Something went wrong. Please try again.';
+
+}
+
+async function checkAuthSession(){
+
+try{
+
+const{data,error}=
+await supabaseClient.auth.getSession();
+
+if(error)
+throw error;
+
+if(data.session?.user){
+
+await signedIn(
+data.session.user
+);
+
+}else{
+
+signedOut();
+
+}
+
+}catch(error){
+
+console.error(error);
+
+signedOut();
+
+showToast(
+'Unable to check your login session.',
+'error'
+);
+
+}
+
 }
 
 supabaseClient.auth.onAuthStateChange(
-    (event, session) => {
+(event,session)=>{
 
-        setTimeout(() => {
+setTimeout(()=>{
 
-            if (session?.user) {
-                signedIn(session.user);
-            } else {
-                signedOut();
-            }
+if(session?.user){
 
-        }, 0);
-    }
+signedIn(session.user);
+
+}else{
+
+signedOut();
+
+}
+
+},0);
+
+});
+
+async function signedIn(user){
+
+const differentUser=
+currentUser?.id!==user.id;
+
+currentUser=user;
+
+authScreen.classList.add('hidden');
+
+$('currentUserName').textContent=
+user.user_metadata?.full_name||
+user.email?.split('@')[0]||
+'User';
+
+$('currentUserEmail').textContent=
+user.email||'';
+
+if(!appInitialized||differentUser){
+
+appInitialized=true;
+
+reminders=[];
+
+renderApp();
+
+await loadReminders();
+
+checkAndTriggerNotifications();
+
+}
+
+}
+
+function signedOut(){
+
+currentUser=null;
+
+appInitialized=false;
+
+reminders=[];
+
+authScreen.classList.remove('hidden');
+
+$('currentUserName').textContent='';
+
+$('currentUserEmail').textContent='';
+
+renderApp();
+
+}
+
+async function signOut(){
+
+const{error}=
+await supabaseClient.auth.signOut();
+
+if(error){
+
+console.error(error);
+
+showToast(
+'Unable to sign out. Please try again.',
+'error'
 );
 
-async function signedIn(user) {
+return;
 
-    const differentUser =
-        currentUser?.id !== user.id;
-
-    currentUser = user;
-
-    authScreen.classList.add('hidden');
-
-    const nameElement =
-        document.getElementById('currentUserName');
-
-    const emailElement =
-        document.getElementById('currentUserEmail');
-
-    if (nameElement) {
-
-        nameElement.textContent =
-            user.user_metadata?.full_name ||
-            user.email?.split('@')[0] ||
-            'User';
-    }
-
-    if (emailElement) {
-
-        emailElement.textContent =
-            user.email || '';
-    }
-
-    if (!appInitialized || differentUser) {
-
-        appInitialized = true;
-
-        reminders = [];
-
-        renderApp();
-
-        await loadReminders();
-
-        checkAndTriggerNotifications();
-    }
 }
 
-function signedOut() {
+showToast(
+'Signed out successfully',
+'success'
+);
 
-    currentUser = null;
-
-    appInitialized = false;
-
-    reminders = [];
-
-    authScreen.classList.remove('hidden');
-
-    const nameElement =
-        document.getElementById('currentUserName');
-
-    const emailElement =
-        document.getElementById('currentUserEmail');
-
-    if (nameElement) {
-        nameElement.textContent = '';
-    }
-
-    if (emailElement) {
-        emailElement.textContent = '';
-    }
-
-    renderApp();
 }
 
-async function signOut() {
+function formatLocalDateString(date){
 
-    const { error } =
-        await supabaseClient.auth.signOut();
+date=new Date(date);
 
-    if (error) {
+return`${date.getFullYear()}-${String(
+date.getMonth()+1
+).padStart(2,'0')}-${String(
+date.getDate()
+).padStart(2,'0')}`;
 
-        console.error(error);
-
-        showToast(
-            'Unable to sign out. Please try again.',
-            'error'
-        );
-
-        return;
-    }
-
-    showToast(
-        'Signed out successfully',
-        'success'
-    );
 }
 
-function formatLocalDateString(date) {
+function getTodayString(){
 
-    date = new Date(date);
+return formatLocalDateString(
+new Date()
+);
 
-    return `${date.getFullYear()}-${String(
-        date.getMonth() + 1
-    ).padStart(2, '0')}-${String(
-        date.getDate()
-    ).padStart(2, '0')}`;
 }
 
-function getTodayString() {
-    return formatLocalDateString(new Date());
+function getTomorrowString(){
+
+const date=new Date();
+
+date.setDate(
+date.getDate()+1
+);
+
+return formatLocalDateString(date);
+
 }
 
-function getTomorrowString() {
+function formatDateForDisplay(dateString){
 
-    const date = new Date();
+if(!dateString)
+return'';
 
-    date.setDate(
-        date.getDate() + 1
-    );
+const parts=dateString.split('-');
 
-    return formatLocalDateString(date);
+return parts.length===3
+?new Date(
++parts[0],
++parts[1]-1,
++parts[2]
+).toLocaleDateString(
+'en-US',
+{
+month:'short',
+day:'numeric',
+year:'numeric'
+}
+)
+:dateString;
+
 }
 
-function formatDateForDisplay(dateString) {
+function getReminderStatus(reminder){
 
-    if (!dateString) return '';
+if(reminder.isCompleted)
+return'COMPLETED';
 
-    const parts =
-        dateString.split('-');
+const today=getTodayString();
 
-    if (parts.length !== 3) {
-        return dateString;
-    }
+const tomorrow=getTomorrowString();
 
-    return new Date(
-        +parts[0],
-        +parts[1] - 1,
-        +parts[2]
-    ).toLocaleDateString(
-        'en-US',
-        {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric'
-        }
-    );
+if(reminder.reminderDate<today)
+return'OVERDUE';
+
+if(reminder.reminderDate===today)
+return'TODAY';
+
+if(reminder.reminderDate===tomorrow)
+return'TOMORROW';
+
+return'UPCOMING';
+
 }
 
-function getReminderStatus(reminder) {
+function mapRow(reminder){
 
-    if (reminder.isCompleted) {
-        return 'COMPLETED';
-    }
+return{
+id:reminder.id,
+userId:reminder.user_id,
+firstName:reminder.first_name,
+lastName:reminder.last_name,
+phone:reminder.phone||'',
+email:reminder.email||'',
+reminderDate:reminder.reminder_date,
+notes:reminder.notes,
+isCompleted:reminder.is_completed,
+createdAt:reminder.created_at,
+updatedAt:reminder.updated_at
+};
 
-    const today =
-        getTodayString();
-
-    const tomorrow =
-        getTomorrowString();
-
-    if (reminder.reminderDate < today) {
-        return 'OVERDUE';
-    }
-
-    if (reminder.reminderDate === today) {
-        return 'TODAY';
-    }
-
-    if (reminder.reminderDate === tomorrow) {
-        return 'TOMORROW';
-    }
-
-    return 'UPCOMING';
 }
 
-function mapRow(reminder) {
+async function loadReminders(){
 
-    return {
-        id: reminder.id,
-        userId: reminder.user_id,
-        firstName: reminder.first_name,
-        lastName: reminder.last_name,
-        phone: reminder.phone || '',
-        email: reminder.email || '',
-        reminderDate: reminder.reminder_date,
-        notes: reminder.notes,
-        isCompleted: reminder.is_completed,
-        createdAt: reminder.created_at,
-        updatedAt: reminder.updated_at
-    };
+if(!currentUser)
+return;
+
+setStorageStatus(
+'Loading reminders...',
+false
+);
+
+try{
+
+const{data,error}=
+await supabaseClient
+.from('reminders')
+.select('*')
+.eq('user_id',currentUser.id)
+.order('reminder_date',{
+ascending:true
+});
+
+if(error)
+throw error;
+
+reminders=
+(data||[]).map(mapRow);
+
+setStorageStatus(
+'Cloud Database Connected',
+true
+);
+
+renderApp();
+
+}catch(error){
+
+console.error(error);
+
+reminders=[];
+
+setStorageStatus(
+'Database connection error',
+false
+);
+
+renderApp();
+
+showToast(
+'Could not load reminders: '+
+(error.message||'Unknown database error'),
+'error'
+);
+
 }
 
-async function loadReminders() {
-
-    if (!currentUser) return;
-
-    setStorageStatus(
-        'Loading reminders...',
-        false
-    );
-
-    try {
-
-        const { data, error } =
-            await supabaseClient
-                .from('reminders')
-                .select('*')
-                .eq('user_id', currentUser.id)
-                .order('reminder_date', {
-                    ascending: true
-                });
-
-        if (error) throw error;
-
-        reminders =
-            (data || []).map(mapRow);
-
-        setStorageStatus(
-            'Cloud Database Connected',
-            true
-        );
-
-        renderApp();
-
-    } catch (error) {
-
-        console.error(error);
-
-        reminders = [];
-
-        setStorageStatus(
-            'Database connection error',
-            false
-        );
-
-        renderApp();
-
-        showToast(
-            'Could not load reminders: ' +
-            (error.message ||
-                'Unknown database error'),
-            'error'
-        );
-    }
 }
 
-function setStorageStatus(text, connected) {
+function setStorageStatus(text,connected){
 
-    const status =
-        document.getElementById('storageStatus');
+$('storageStatus').textContent=text;
 
-    if (!status) return;
+$('storageDot').className=
+'inline-block w-2 h-2 rounded-full '+
+(connected
+?'bg-emerald-500'
+:'bg-rose-500');
 
-    status.textContent = text;
-
-    status.nextElementSibling?.classList.toggle(
-        'bg-emerald-500',
-        connected
-    );
-
-    status.nextElementSibling?.classList.toggle(
-        'bg-rose-500',
-        !connected
-    );
 }
 
-async function addReminder(data) {
+async function addReminder(data){
 
-    if (!currentUser) {
+if(!currentUser){
 
-        showToast(
-            'Please sign in first.',
-            'error'
-        );
+showToast(
+'Please sign in first.',
+'error'
+);
 
-        return false;
-    }
+return false;
 
-    const { data: row, error } =
-        await supabaseClient
-            .from('reminders')
-            .insert({
-                user_id: currentUser.id,
-                first_name: data.firstName.trim(),
-                last_name: data.lastName.trim(),
-                phone: data.phone.trim() || null,
-                email: data.email.trim() || null,
-                reminder_date: data.reminderDate,
-                notes: data.notes.trim(),
-                is_completed: false
-            })
-            .select()
-            .single();
-
-    if (error) {
-
-        console.error(error);
-
-        showToast(
-            'Could not save reminder: ' +
-            error.message,
-            'error'
-        );
-
-        return false;
-    }
-
-    reminders.unshift(
-        mapRow(row)
-    );
-
-    renderApp();
-
-    showToast(
-        `Reminder created for ${data.firstName.trim()} ${data.lastName.trim()}`,
-        'success'
-    );
-
-    return true;
 }
 
-async function updateReminder(id, data) {
+const{data:row,error}=
+await supabaseClient
+.from('reminders')
+.insert({
 
-    if (!currentUser) return false;
+user_id:currentUser.id,
 
-    const { data: row, error } =
-        await supabaseClient
-            .from('reminders')
-            .update({
-                first_name: data.firstName.trim(),
-                last_name: data.lastName.trim(),
-                phone: data.phone.trim() || null,
-                email: data.email.trim() || null,
-                reminder_date: data.reminderDate,
-                notes: data.notes.trim()
-            })
-            .eq('id', id)
-            .eq('user_id', currentUser.id)
-            .select()
-            .single();
+first_name:
+data.firstName.trim(),
 
-    if (error) {
+last_name:
+data.lastName.trim(),
 
-        console.error(error);
+phone:
+data.phone.trim()||null,
 
-        showToast(
-            'Could not update reminder: ' +
-            error.message,
-            'error'
-        );
+email:
+data.email.trim()||null,
 
-        return false;
-    }
+reminder_date:
+data.reminderDate,
 
-    const index =
-        reminders.findIndex(
-            reminder => reminder.id === id
-        );
+notes:
+data.notes.trim(),
 
-    if (index > -1) {
-        reminders[index] =
-            mapRow(row);
-    }
+is_completed:false
 
-    renderApp();
+})
+.select()
+.single();
 
-    showToast(
-        'Reminder updated successfully',
-        'success'
-    );
+if(error){
 
-    return true;
+console.error(error);
+
+showToast(
+'Could not save reminder: '+
+error.message,
+'error'
+);
+
+return false;
+
 }
 
-async function deleteReminder(id) {
+reminders.unshift(
+mapRow(row)
+);
 
-    if (!currentUser) return false;
+renderApp();
 
-    const reminder =
-        reminders.find(
-            item => item.id === id
-        );
+showToast(
+`Reminder created for ${data.firstName.trim()} ${data.lastName.trim()}`,
+'success'
+);
 
-    const { error } =
-        await supabaseClient
-            .from('reminders')
-            .delete()
-            .eq('id', id)
-            .eq('user_id', currentUser.id);
+return true;
 
-    if (error) {
-
-        console.error(error);
-
-        showToast(
-            'Could not delete reminder: ' +
-            error.message,
-            'error'
-        );
-
-        return false;
-    }
-
-    reminders =
-        reminders.filter(
-            item => item.id !== id
-        );
-
-    renderApp();
-
-    showToast(
-        reminder
-            ? `Deleted reminder for ${reminder.firstName}`
-            : 'Reminder deleted',
-        'info'
-    );
-
-    return true;
 }
 
-async function toggleCompleteReminder(id) {
+async function updateReminder(id,data){
 
-    if (!currentUser) return false;
+if(!currentUser)
+return false;
 
-    const reminder =
-        reminders.find(
-            item => item.id === id
-        );
+const{data:row,error}=
+await supabaseClient
+.from('reminders')
+.update({
 
-    if (!reminder) return false;
+first_name:
+data.firstName.trim(),
 
-    const completed =
-        !reminder.isCompleted;
+last_name:
+data.lastName.trim(),
 
-    const { data, error } =
-        await supabaseClient
-            .from('reminders')
-            .update({
-                is_completed: completed
-            })
-            .eq('id', id)
-            .eq('user_id', currentUser.id)
-            .select()
-            .single();
+phone:
+data.phone.trim()||null,
 
-    if (error) {
+email:
+data.email.trim()||null,
 
-        console.error(error);
+reminder_date:
+data.reminderDate,
 
-        showToast(
-            'Could not update reminder: ' +
-            error.message,
-            'error'
-        );
+notes:
+data.notes.trim()
 
-        return false;
-    }
+})
+.eq('id',id)
+.eq('user_id',currentUser.id)
+.select()
+.single();
 
-    const index =
-        reminders.findIndex(
-            item => item.id === id
-        );
+if(error){
 
-    if (index > -1) {
-        reminders[index] =
-            mapRow(data);
-    }
+showToast(
+'Could not update reminder: '+
+error.message,
+'error'
+);
 
-    renderApp();
+return false;
 
-    showToast(
-        completed
-            ? 'Marked as completed'
-            : 'Re-opened reminder',
-        'success'
-    );
-
-    return true;
 }
 
-async function rescheduleReminderDate(id, date) {
+const index=
+reminders.findIndex(
+reminder=>reminder.id===id
+);
 
-    if (!currentUser) return false;
+if(index>-1){
 
-    const { data, error } =
-        await supabaseClient
-            .from('reminders')
-            .update({
-                reminder_date: date,
-                is_completed: false
-            })
-            .eq('id', id)
-            .eq('user_id', currentUser.id)
-            .select()
-            .single();
+reminders[index]=
+mapRow(row);
 
-    if (error) {
-
-        console.error(error);
-
-        showToast(
-            'Could not reschedule reminder: ' +
-            error.message,
-            'error'
-        );
-
-        return false;
-    }
-
-    const index =
-        reminders.findIndex(
-            item => item.id === id
-        );
-
-    if (index > -1) {
-        reminders[index] =
-            mapRow(data);
-    }
-
-    renderApp();
-
-    showToast(
-        `Rescheduled to ${formatDateForDisplay(date)}`,
-        'success'
-    );
-
-    return true;
 }
 
-async function handleFormSubmit(event) {
+renderApp();
 
-    event.preventDefault();
+showToast(
+'Reminder updated successfully',
+'success'
+);
 
-    const firstName =
-        document.getElementById('firstName');
+return true;
 
-    const lastName =
-        document.getElementById('lastName');
-
-    const phone =
-        document.getElementById('phone');
-
-    const email =
-        document.getElementById('email');
-
-    const reminderDate =
-        document.getElementById('reminderDate');
-
-    const notes =
-        document.getElementById('notes');
-
-    let valid = true;
-
-    [
-        'firstNameError',
-        'lastNameError',
-        'reminderDateError',
-        'emailError',
-        'phoneError',
-        'notesError'
-    ].forEach(hideError);
-
-    if (!firstName.value.trim()) {
-        showError('firstNameError');
-        valid = false;
-    }
-
-    if (!lastName.value.trim()) {
-        showError('lastNameError');
-        valid = false;
-    }
-
-    if (!reminderDate.value) {
-        showError('reminderDateError');
-        valid = false;
-    }
-
-    if (!notes.value.trim()) {
-        showError('notesError');
-        valid = false;
-    }
-
-    if (
-        email.value.trim() &&
-        !validateEmail(email.value.trim())
-    ) {
-        showError('emailError');
-        valid = false;
-    }
-
-    if (
-        phone.value.trim() &&
-        !validatePhone(phone.value.trim())
-    ) {
-        showError('phoneError');
-        valid = false;
-    }
-
-    if (!valid) return;
-
-    const button =
-        document.querySelector(
-            '#reminderForm button[type="submit"]'
-        );
-
-    const oldHTML =
-        button.innerHTML;
-
-    button.disabled = true;
-    button.innerHTML =
-        '<span>Saving...</span>';
-
-    const success =
-        await addReminder({
-            firstName: firstName.value,
-            lastName: lastName.value,
-            phone: phone.value,
-            email: email.value,
-            reminderDate: reminderDate.value,
-            notes: notes.value
-        });
-
-    button.disabled = false;
-    button.innerHTML = oldHTML;
-
-    if (success) {
-        resetForm();
-    }
 }
 
-function validateEmail(email) {
+async function deleteReminder(id){
 
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-        .test(email);
+if(!currentUser)
+return false;
+
+const reminder=
+reminders.find(
+item=>item.id===id
+);
+
+const{error}=
+await supabaseClient
+.from('reminders')
+.delete()
+.eq('id',id)
+.eq('user_id',currentUser.id);
+
+if(error){
+
+showToast(
+'Could not delete reminder: '+
+error.message,
+'error'
+);
+
+return false;
+
 }
 
-function validatePhone(phone) {
+reminders=
+reminders.filter(
+item=>item.id!==id
+);
 
-    return /^[0-9\-+()\s.]{7,20}$/
-        .test(phone);
+renderApp();
+
+showToast(
+reminder
+?`Deleted reminder for ${reminder.firstName}`
+:'Reminder deleted',
+'info'
+);
+
+return true;
+
 }
 
-function showError(id) {
+async function toggleCompleteReminder(id){
 
-    document
-        .getElementById(id)
-        ?.classList
-        .remove('hidden');
+if(!currentUser)
+return false;
+
+const reminder=
+reminders.find(
+item=>item.id===id
+);
+
+if(!reminder)
+return false;
+
+const completed=
+!reminder.isCompleted;
+
+const{data,error}=
+await supabaseClient
+.from('reminders')
+.update({
+is_completed:completed
+})
+.eq('id',id)
+.eq('user_id',currentUser.id)
+.select()
+.single();
+
+if(error){
+
+showToast(
+'Could not update reminder: '+
+error.message,
+'error'
+);
+
+return false;
+
 }
 
-function hideError(id) {
+const index=
+reminders.findIndex(
+item=>item.id===id
+);
 
-    document
-        .getElementById(id)
-        ?.classList
-        .add('hidden');
+if(index>-1){
+
+reminders[index]=
+mapRow(data);
+
 }
 
-function resetForm() {
+renderApp();
 
-    document
-        .getElementById('reminderForm')
-        .reset();
+showToast(
+completed
+?'Marked as completed'
+:'Re-opened reminder',
+'success'
+);
 
-    document
-        .getElementById('reminderDate')
-        .value = getTodayString();
+return true;
 
-    [
-        'firstNameError',
-        'lastNameError',
-        'reminderDateError',
-        'emailError',
-        'phoneError',
-        'notesError'
-    ].forEach(hideError);
 }
 
-function setDateShortcut(days) {
+async function rescheduleReminderDate(id,date){
 
-    const date = new Date();
+if(!currentUser)
+return false;
 
-    date.setDate(
-        date.getDate() + days
-    );
+const{data,error}=
+await supabaseClient
+.from('reminders')
+.update({
+reminder_date:date,
+is_completed:false
+})
+.eq('id',id)
+.eq('user_id',currentUser.id)
+.select()
+.single();
 
-    document
-        .getElementById('reminderDate')
-        .value =
-        formatLocalDateString(date);
+if(error){
+
+showToast(
+'Could not reschedule reminder: '+
+error.message,
+'error'
+);
+
+return false;
+
 }
 
-function renderApp() {
+const index=
+reminders.findIndex(
+item=>item.id===id
+);
 
-    updateDashboardStats();
-    renderReminderCards();
+if(index>-1){
+
+reminders[index]=
+mapRow(data);
+
 }
 
-function updateDashboardStats() {
+renderApp();
 
-    const counts = {
-        total: reminders.length,
-        today: 0,
-        tomorrow: 0,
-        upcoming: 0,
-        overdue: 0,
-        completed: 0
-    };
+showToast(
+`Rescheduled to ${formatDateForDisplay(date)}`,
+'success'
+);
 
-    reminders.forEach(reminder => {
+return true;
 
-        const status =
-            getReminderStatus(reminder);
-
-        if (status === 'COMPLETED') {
-            counts.completed++;
-        } else if (status === 'OVERDUE') {
-            counts.overdue++;
-        } else if (status === 'TODAY') {
-            counts.today++;
-        } else if (status === 'TOMORROW') {
-            counts.tomorrow++;
-        } else {
-            counts.upcoming++;
-        }
-    });
-
-    statTotal.textContent =
-        counts.total;
-
-    statToday.textContent =
-        counts.today;
-
-    statTomorrow.textContent =
-        counts.tomorrow;
-
-    statUpcoming.textContent =
-        counts.upcoming;
-
-    statOverdue.textContent =
-        counts.overdue;
-
-    statCompleted.textContent =
-        counts.completed;
 }
 
-function getFilteredAndSortedReminders() {
+function showError(id){
 
-    return reminders
+$(id)?.classList.remove('hidden');
 
-        .filter(reminder => {
-
-            const status =
-                getReminderStatus(reminder);
-
-            const matchesFilter =
-                currentFilter === 'all' ||
-                (
-                    currentFilter === 'today' &&
-                    status === 'TODAY'
-                ) ||
-                (
-                    currentFilter === 'tomorrow' &&
-                    status === 'TOMORROW'
-                ) ||
-                (
-                    currentFilter === 'upcoming' &&
-                    status === 'UPCOMING'
-                ) ||
-                (
-                    currentFilter === 'overdue' &&
-                    status === 'OVERDUE'
-                ) ||
-                (
-                    currentFilter === 'completed' &&
-                    status === 'COMPLETED'
-                );
-
-            if (!matchesFilter) {
-                return false;
-            }
-
-            if (!searchQuery) {
-                return true;
-            }
-
-            const query =
-                searchQuery.toLowerCase();
-
-            return (
-                `${reminder.firstName} ${reminder.lastName}`
-                    .toLowerCase()
-                    .includes(query) ||
-
-                (reminder.phone || '')
-                    .toLowerCase()
-                    .includes(query) ||
-
-                (reminder.email || '')
-                    .toLowerCase()
-                    .includes(query) ||
-
-                (reminder.notes || '')
-                    .toLowerCase()
-                    .includes(query)
-            );
-        })
-
-        .sort((a, b) => {
-
-            if (sortBy === 'date-asc') {
-                return a.reminderDate
-                    .localeCompare(
-                        b.reminderDate
-                    );
-            }
-
-            if (sortBy === 'date-desc') {
-                return b.reminderDate
-                    .localeCompare(
-                        a.reminderDate
-                    );
-            }
-
-            const A =
-                `${a.firstName} ${a.lastName}`
-                    .toLowerCase();
-
-            const B =
-                `${b.firstName} ${b.lastName}`
-                    .toLowerCase();
-
-            return sortBy === 'name-asc'
-                ? A.localeCompare(B)
-                : B.localeCompare(A);
-        });
 }
 
-function renderReminderCards() {
+function hideError(id){
 
-    const container =
-        document.getElementById(
-            'reminderCardsContainer'
-        );
+$(id)?.classList.add('hidden');
 
-    const emptyState =
-        document.getElementById(
-            'emptyState'
-        );
-
-    const badge =
-        document.getElementById(
-            'listCountBadge'
-        );
-
-    const list =
-        getFilteredAndSortedReminders();
-
-    badge.textContent =
-        list.length;
-
-    if (!list.length) {
-
-        container.innerHTML = '';
-
-        container.classList.add('hidden');
-
-        emptyState.classList.remove(
-            'hidden'
-        );
-
-        document.getElementById(
-            'emptyStateTitle'
-        ).textContent =
-            reminders.length
-                ? 'No matching reminders found'
-                : currentUser
-                    ? 'No reminders yet'
-                    : 'Sign in to manage reminders';
-
-        document.getElementById(
-            'emptyStateSubtitle'
-        ).textContent =
-            reminders.length
-                ? 'Try adjusting your search query or active status filters.'
-                : currentUser
-                    ? 'Add your first lead reminder to get started.'
-                    : 'Your reminders will appear here after you sign in.';
-
-        return;
-    }
-
-    emptyState.classList.add(
-        'hidden'
-    );
-
-    container.classList.remove(
-        'hidden'
-    );
-
-    container.innerHTML =
-        list
-            .map(createReminderCardHTML)
-            .join('');
 }
 
-function createReminderCardHTML(reminder) {
+function validateEmail(email){
 
-    const status =
-        getReminderStatus(reminder);
+return/^[^\s@]+@[^\s@]+\.[^\s@]+$/
+.test(email);
 
-    const date =
-        formatDateForDisplay(
-            reminder.reminderDate
-        );
-
-    let badgeClass = '';
-    let badgeText = '';
-    let borderClass =
-        'border-slate-200 dark:border-slate-700/80';
-
-    if (status === 'OVERDUE') {
-
-        badgeClass =
-            'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-900';
-
-        badgeText = 'OVERDUE';
-
-        borderClass =
-            'border-rose-300 dark:border-rose-900';
-
-    } else if (status === 'TODAY') {
-
-        badgeClass =
-            'bg-teal-50 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200 dark:border-teal-800';
-
-        badgeText = 'TODAY';
-
-        borderClass =
-            'border-teal-500/40 dark:border-teal-700';
-
-    } else if (status === 'TOMORROW') {
-
-        badgeClass =
-            'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-600';
-
-        badgeText = 'TOMORROW';
-
-    } else if (status === 'UPCOMING') {
-
-        badgeClass =
-            'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-600';
-
-        badgeText = 'UPCOMING';
-
-    } else {
-
-        badgeClass =
-            'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
-
-        badgeText = 'COMPLETED';
-    }
-
-    const overdueBanner =
-        status === 'OVERDUE'
-            ? `
-                <div class="px-3 py-1.5 bg-rose-50 dark:bg-rose-950/50 border-b border-rose-100 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-semibold">
-                    This follow-up is overdue. Reschedule or complete now.
-                </div>
-            `
-            : '';
-
-    return `
-        <div class="bg-white dark:bg-slate-800 rounded-xl border ${borderClass} shadow-xs hover:shadow-md transition-all flex flex-col overflow-hidden">
-
-            ${overdueBanner}
-
-            <div class="p-4 flex-grow space-y-3">
-
-                <div class="flex items-start justify-between gap-2">
-
-                    <div>
-
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white ${
-                            reminder.isCompleted
-                                ? 'line-through text-slate-400'
-                                : ''
-                        }">
-                            ${escapeHTML(reminder.firstName)}
-                            ${escapeHTML(reminder.lastName)}
-                        </h3>
-
-                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            ${date}
-                        </div>
-
-                    </div>
-
-                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${badgeClass}">
-                        ${badgeText}
-                    </span>
-
-                </div>
-
-                <div class="space-y-1 text-xs text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-100 dark:border-slate-700/60">
-
-                    ${
-                        reminder.phone
-                            ? `
-                                <div>
-                                    ☎
-                                    <a
-                                        href="tel:${escapeHTML(reminder.phone)}"
-                                        class="hover:underline"
-                                    >
-                                        ${escapeHTML(reminder.phone)}
-                                    </a>
-                                </div>
-                            `
-                            : ''
-                    }
-
-                    ${
-                        reminder.email
-                            ? `
-                                <div>
-                                    ✉
-                                    <a
-                                        href="mailto:${escapeHTML(reminder.email)}"
-                                        class="hover:underline truncate"
-                                    >
-                                        ${escapeHTML(reminder.email)}
-                                    </a>
-                                </div>
-                            `
-                            : ''
-                    }
-
-                </div>
-
-                <div class="bg-slate-50 dark:bg-slate-900/50 p-2.5 rounded-lg border border-slate-100 dark:border-slate-700/60">
-
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
-                        Things to Remember
-                    </span>
-
-                    <p class="text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
-                        ${escapeHTML(reminder.notes)}
-                    </p>
-
-                </div>
-
-            </div>
-
-            <div class="px-4 py-2.5 bg-slate-50/80 dark:bg-slate-800/80 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
-
-                <button
-                    onclick="toggleCompleteReminder('${reminder.id}')"
-                    class="px-2.5 py-1 rounded-md text-xs font-semibold ${
-                        reminder.isCompleted
-                            ? 'bg-amber-50 text-amber-700'
-                            : 'bg-emerald-50 text-emerald-700'
-                    }"
-                >
-                    ${
-                        reminder.isCompleted
-                            ? 'Re-open'
-                            : 'Complete'
-                    }
-                </button>
-
-                <div class="flex items-center space-x-1">
-
-                    <button
-                        onclick="openRescheduleModal('${reminder.id}')"
-                        title="Reschedule"
-                        class="p-1.5 text-slate-500 hover:text-slate-800"
-                    >
-                        📅
-                    </button>
-
-                    <button
-                        onclick="openEditModal('${reminder.id}')"
-                        title="Edit"
-                        class="p-1.5 text-slate-500 hover:text-slate-800"
-                    >
-                        ✎
-                    </button>
-
-                    <button
-                        onclick="openDeleteModal('${reminder.id}')"
-                        title="Delete"
-                        class="p-1.5 text-slate-500 hover:text-rose-600"
-                    >
-                        🗑
-                    </button>
-
-                </div>
-
-            </div>
-
-        </div>
-    `;
 }
 
-function escapeHTML(value) {
+function validatePhone(phone){
 
-    return String(value ?? '')
-        .replace(
-            /[&<>'"]/g,
-            character => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                "'": '&#39;',
-                '"': '&quot;'
-            })[character]
-        );
+return/^[0-9\-+()\s.]{7,20}$/
+.test(phone);
+
 }
 
-function openEditModal(id) {
+async function handleFormSubmit(event){
 
-    const reminder =
-        reminders.find(
-            item => item.id === id
-        );
+event.preventDefault();
 
-    if (!reminder) return;
+const firstName=$('firstName');
+const lastName=$('lastName');
+const phone=$('phone');
+const email=$('email');
+const reminderDate=$('reminderDate');
+const notes=$('notes');
 
-    editReminderId.value =
-        reminder.id;
+[
+'firstNameError',
+'lastNameError',
+'reminderDateError',
+'emailError',
+'phoneError',
+'notesError'
+].forEach(hideError);
 
-    editFirstName.value =
-        reminder.firstName;
+let valid=true;
 
-    editLastName.value =
-        reminder.lastName;
+if(!firstName.value.trim()){
 
-    editPhone.value =
-        reminder.phone || '';
+showError('firstNameError');
+valid=false;
 
-    editEmail.value =
-        reminder.email || '';
-
-    editReminderDate.value =
-        reminder.reminderDate;
-
-    editNotes.value =
-        reminder.notes;
-
-    editModal.classList.remove(
-        'hidden'
-    );
 }
 
-function closeEditModal() {
+if(!lastName.value.trim()){
 
-    editModal.classList.add(
-        'hidden'
-    );
+showError('lastNameError');
+valid=false;
+
 }
 
-async function handleEditSubmit(event) {
+if(!reminderDate.value){
 
-    event.preventDefault();
+showError('reminderDateError');
+valid=false;
 
-    const success =
-        await updateReminder(
-            editReminderId.value,
-            {
-                firstName:
-                    editFirstName.value,
-
-                lastName:
-                    editLastName.value,
-
-                phone:
-                    editPhone.value,
-
-                email:
-                    editEmail.value,
-
-                reminderDate:
-                    editReminderDate.value,
-
-                notes:
-                    editNotes.value
-            }
-        );
-
-    if (success) {
-        closeEditModal();
-    }
 }
 
-function openRescheduleModal(id) {
+if(!notes.value.trim()){
 
-    const reminder =
-        reminders.find(
-            item => item.id === id
-        );
+showError('notesError');
+valid=false;
 
-    if (!reminder) return;
-
-    activeRescheduleId = id;
-
-    rescheduleLeadName.textContent =
-        `Rescheduling follow-up for ${reminder.firstName} ${reminder.lastName}`;
-
-    rescheduleDateField.value =
-        reminder.reminderDate;
-
-    rescheduleModal.classList.remove(
-        'hidden'
-    );
 }
 
-function closeRescheduleModal() {
+if(
+email.value.trim()&&
+!validateEmail(email.value.trim())
+){
 
-    rescheduleModal.classList.add(
-        'hidden'
-    );
+showError('emailError');
+valid=false;
 
-    activeRescheduleId = null;
 }
 
-function applyReschedulePreset(days) {
+if(
+phone.value.trim()&&
+!validatePhone(phone.value.trim())
+){
 
-    const date = new Date();
+showError('phoneError');
+valid=false;
 
-    date.setDate(
-        date.getDate() + days
-    );
-
-    rescheduleDateField.value =
-        formatLocalDateString(date);
 }
 
-async function saveReschedule() {
+if(!valid)
+return;
 
-    if (!activeRescheduleId) return;
+const button=
+event.target.querySelector(
+'button[type="submit"]'
+);
 
-    const date =
-        rescheduleDateField.value;
+const oldHTML=
+button.innerHTML;
 
-    if (!date) {
+button.disabled=true;
 
-        showToast(
-            'Please choose a valid date',
-            'error'
-        );
+button.innerHTML=
+'Saving...';
 
-        return;
-    }
+const success=
+await addReminder({
 
-    if (
-        await rescheduleReminderDate(
-            activeRescheduleId,
-            date
-        )
-    ) {
-        closeRescheduleModal();
-    }
+firstName:firstName.value,
+lastName:lastName.value,
+phone:phone.value,
+email:email.value,
+reminderDate:reminderDate.value,
+notes:notes.value
+
+});
+
+button.disabled=false;
+
+button.innerHTML=oldHTML;
+
+if(success)
+resetForm();
+
 }
 
-function openDeleteModal(id) {
+function resetForm(){
 
-    const reminder =
-        reminders.find(
-            item => item.id === id
-        );
+$('reminderForm').reset();
 
-    if (!reminder) return;
+$('reminderDate').value=
+getTodayString();
 
-    activeDeleteId = id;
+[
+'firstNameError',
+'lastNameError',
+'reminderDateError',
+'emailError',
+'phoneError',
+'notesError'
+].forEach(hideError);
 
-    deleteModalLeadText.textContent =
-        `Are you sure you want to delete the reminder for ${reminder.firstName} ${reminder.lastName}?`;
-
-    deleteModal.classList.remove(
-        'hidden'
-    );
 }
 
-function closeDeleteModal() {
+function setDateShortcut(days){
 
-    deleteModal.classList.add(
-        'hidden'
-    );
+const date=new Date();
 
-    activeDeleteId = null;
+date.setDate(
+date.getDate()+days
+);
+
+$('reminderDate').value=
+formatLocalDateString(date);
+
 }
 
-async function confirmDeleteReminder() {
+function renderApp(){
 
-    if (
-        activeDeleteId &&
-        await deleteReminder(activeDeleteId)
-    ) {
-        closeDeleteModal();
-    }
+updateDashboardStats();
+
+renderReminderCards();
+
 }
 
-function setFilter(filter) {
+function updateDashboardStats(){
 
-    currentFilter = filter;
+const counts={
+total:reminders.length,
+today:0,
+tomorrow:0,
+upcoming:0,
+overdue:0,
+completed:0
+};
 
-    document
-        .querySelectorAll('.filter-tab')
-        .forEach(tab => {
+reminders.forEach(reminder=>{
 
-            tab.classList.remove(
-                'bg-teal-700',
-                'text-white'
-            );
+const status=
+getReminderStatus(reminder);
 
-            tab.classList.add(
-                'text-slate-600',
-                'dark:text-slate-300',
-                'hover:bg-slate-100',
-                'dark:hover:bg-slate-700'
-            );
-        });
+if(status==='COMPLETED')
+counts.completed++;
 
-    const activeTab =
-        document.getElementById(
-            `filter-${filter}`
-        );
+else if(status==='OVERDUE')
+counts.overdue++;
 
-    if (activeTab) {
+else if(status==='TODAY')
+counts.today++;
 
-        activeTab.classList.remove(
-            'text-slate-600',
-            'dark:text-slate-300',
-            'hover:bg-slate-100',
-            'dark:hover:bg-slate-700'
-        );
+else if(status==='TOMORROW')
+counts.tomorrow++;
 
-        activeTab.classList.add(
-            'bg-teal-700',
-            'text-white'
-        );
-    }
+else
+counts.upcoming++;
 
-    renderReminderCards();
+});
+
+statTotal.textContent=
+counts.total;
+
+statToday.textContent=
+counts.today;
+
+statTomorrow.textContent=
+counts.tomorrow;
+
+statUpcoming.textContent=
+counts.upcoming;
+
+statOverdue.textContent=
+counts.overdue;
+
+statCompleted.textContent=
+counts.completed;
+
 }
 
-function handleSearchInput() {
+function getFilteredAndSortedReminders(){
 
-    searchQuery =
-        document
-            .getElementById('searchInput')
-            .value
-            .trim();
+return reminders
 
-    document
-        .getElementById('clearSearchBtn')
-        .classList
-        .toggle(
-            'hidden',
-            !searchQuery
-        );
+.filter(reminder=>{
 
-    renderReminderCards();
+const status=
+getReminderStatus(reminder);
+
+const matchesFilter=
+currentFilter==='all'||
+status===currentFilter.toUpperCase();
+
+if(!matchesFilter)
+return false;
+
+if(!searchQuery)
+return true;
+
+const query=
+searchQuery.toLowerCase();
+
+return(
+
+`${reminder.firstName} ${reminder.lastName}`
+.toLowerCase()
+.includes(query)||
+
+(reminder.phone||'')
+.toLowerCase()
+.includes(query)||
+
+(reminder.email||'')
+.toLowerCase()
+.includes(query)||
+
+(reminder.notes||'')
+.toLowerCase()
+.includes(query)
+
+);
+
+})
+
+.sort((a,b)=>{
+
+if(sortBy==='date-asc'){
+
+return a.reminderDate.localeCompare(
+b.reminderDate
+);
+
 }
 
-function clearSearch() {
+if(sortBy==='date-desc'){
 
-    document.getElementById(
-        'searchInput'
-    ).value = '';
+return b.reminderDate.localeCompare(
+a.reminderDate
+);
 
-    searchQuery = '';
-
-    document
-        .getElementById('clearSearchBtn')
-        .classList
-        .add('hidden');
-
-    renderReminderCards();
 }
 
-function handleSortChange(value) {
+const A=
+`${a.firstName} ${a.lastName}`
+.toLowerCase();
 
-    sortBy = value;
+const B=
+`${b.firstName} ${b.lastName}`
+.toLowerCase();
 
-    renderReminderCards();
+return sortBy==='name-asc'
+?A.localeCompare(B)
+:B.localeCompare(A);
+
+});
+
 }
 
-function focusNewReminderForm() {
+function renderReminderCards(){
 
-    if (!currentUser) return;
+const container=
+$('reminderCardsContainer');
 
-    document
-        .getElementById('firstName')
-        .focus();
+const emptyState=
+$('emptyState');
 
-    window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-    });
+const list=
+getFilteredAndSortedReminders();
+
+$('listCountBadge').textContent=
+list.length;
+
+if(!list.length){
+
+container.innerHTML='';
+
+container.classList.add('hidden');
+
+emptyState.classList.remove(
+'hidden'
+);
+
+$('emptyStateTitle').textContent=
+reminders.length
+?'No matching reminders found'
+:currentUser
+?'No reminders yet'
+:'Sign in to manage reminders';
+
+$('emptyStateSubtitle').textContent=
+reminders.length
+?'Try adjusting your search query or active status filters.'
+:currentUser
+?'Add your first lead reminder to get started.'
+:'Your reminders will appear here after you sign in.';
+
+return;
+
 }
 
-function exportData() {
+emptyState.classList.add(
+'hidden'
+);
 
-    if (!currentUser) {
+container.classList.remove(
+'hidden'
+);
 
-        showToast(
-            'Please sign in first.',
-            'error'
-        );
+container.innerHTML=
+list
+.map(createReminderCardHTML)
+.join('');
 
-        return;
-    }
-
-    if (!reminders.length) {
-
-        showToast(
-            'No reminders to export',
-            'info'
-        );
-
-        return;
-    }
-
-    const backup = {
-        app: 'LEAD_REMINDER',
-        version: '2.0',
-        exportedAt:
-            new Date().toISOString(),
-        userEmail:
-            currentUser.email || '',
-        reminders
-    };
-
-    const link =
-        document.createElement('a');
-
-    link.href =
-        'data:text/json;charset=utf-8,' +
-        encodeURIComponent(
-            JSON.stringify(
-                backup,
-                null,
-                2
-            )
-        );
-
-    link.download =
-        `lead-reminder-backup-${getTodayString()}.json`;
-
-    document.body.appendChild(link);
-
-    link.click();
-
-    link.remove();
-
-    showToast(
-        'Backup exported successfully',
-        'success'
-    );
 }
 
-async function importData(event) {
+function createReminderCardHTML(reminder){
 
-    const file =
-        event.target.files[0];
+const status=
+getReminderStatus(reminder);
 
-    if (!file) return;
+const date=
+formatDateForDisplay(
+reminder.reminderDate
+);
 
-    if (!currentUser) {
+const statusClass=
+status==='OVERDUE'
+?'bg-rose-50 text-rose-700 border-rose-200'
+:status==='TODAY'
+?'bg-teal-50 text-teal-800 border-teal-200'
+:status==='COMPLETED'
+?'bg-emerald-50 text-emerald-700 border-emerald-200'
+:'bg-slate-100 text-slate-700 border-slate-200';
 
-        showToast(
-            'Please sign in first.',
-            'error'
-        );
+return`
 
-        event.target.value = '';
+<div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
 
-        return;
-    }
+${status==='OVERDUE'
+?`
+<div class="px-3 py-1.5 bg-rose-50 text-rose-700 text-xs font-semibold">
+This follow-up is overdue. Reschedule or complete now.
+</div>
+`
+:''}
 
-    const reader =
-        new FileReader();
+<div class="p-4 space-y-3">
 
-    reader.onload = async eventResult => {
+<div class="flex justify-between gap-2">
 
-        try {
+<div>
 
-            const backup =
-                JSON.parse(
-                    eventResult.target.result
-                );
+<h3 class="text-sm font-bold ${
+reminder.isCompleted
+?'line-through text-slate-400'
+:''
+}">
+${escapeHTML(reminder.firstName)}
+${escapeHTML(reminder.lastName)}
+</h3>
 
-            const array =
-                Array.isArray(backup)
-                    ? backup
-                    : backup?.reminders;
+<div class="text-xs text-slate-500 mt-1">
+${date}
+</div>
 
-            if (!Array.isArray(array)) {
-                throw new Error(
-                    'Invalid backup file format'
-                );
-            }
+</div>
 
-            const valid =
-                array.filter(
-                    item =>
-                        item &&
-                        item.firstName &&
-                        item.lastName &&
-                        item.reminderDate &&
-                        item.notes
-                );
+<span class="px-2 py-0.5 text-[10px] font-bold rounded-full border ${statusClass}">
+${status}
+</span>
 
-            if (!valid.length) {
+</div>
 
-                showToast(
-                    'No valid lead reminders found in file',
-                    'error'
-                );
+<div class="text-xs text-slate-600 dark:text-slate-300">
 
-                return;
-            }
+${
+reminder.phone
+?`
+☎
+<a href="tel:${escapeHTML(reminder.phone)}"
+class="hover:underline">
+${escapeHTML(reminder.phone)}
+</a>
+`
+:''
+}
 
-            const rows =
-                valid.map(item => ({
-                    user_id:
-                        currentUser.id,
+${
+reminder.email
+?`
+<div>
+✉
+<a href="mailto:${escapeHTML(reminder.email)}"
+class="hover:underline">
+${escapeHTML(reminder.email)}
+</a>
+</div>
+`
+:''
+}
 
-                    first_name:
-                        String(
-                            item.firstName
-                        ).trim(),
+</div>
 
-                    last_name:
-                        String(
-                            item.lastName
-                        ).trim(),
+<div class="bg-slate-50 dark:bg-slate-900/50 p-2.5 rounded-lg">
 
-                    phone:
-                        item.phone
-                            ? String(
-                                item.phone
-                            ).trim()
-                            : null,
+<span class="text-[10px] font-bold uppercase text-slate-400 block">
+Things to Remember
+</span>
 
-                    email:
-                        item.email
-                            ? String(
-                                item.email
-                            ).trim()
-                            : null,
+<p class="text-xs whitespace-pre-wrap leading-relaxed">
+${escapeHTML(reminder.notes)}
+</p>
 
-                    reminder_date:
-                        item.reminderDate,
+</div>
 
-                    notes:
-                        String(
-                            item.notes
-                        ).trim(),
+</div>
 
-                    is_completed:
-                        Boolean(
-                            item.isCompleted
-                        )
-                }));
+<div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border-t flex justify-between">
 
-            const { data, error } =
-                await supabaseClient
-                    .from('reminders')
-                    .insert(rows)
-                    .select();
+<button
+onclick="toggleCompleteReminder('${reminder.id}')"
+class="px-2.5 py-1 rounded text-xs font-semibold ${
+reminder.isCompleted
+?'bg-amber-50 text-amber-700'
+:'bg-emerald-50 text-emerald-700'
+}">
+${reminder.isCompleted?'Re-open':'Complete'}
+</button>
 
-            if (error) throw error;
+<div>
 
-            reminders = [
-                ...(data || []).map(mapRow),
-                ...reminders
-            ];
+<button
+onclick="openRescheduleModal('${reminder.id}')"
+class="p-1.5">
+📅
+</button>
 
-            renderApp();
+<button
+onclick="openEditModal('${reminder.id}')"
+class="p-1.5">
+✎
+</button>
 
-            showToast(
-                `Imported ${(data || []).length} lead reminder(s)!`,
-                'success'
-            );
+<button
+onclick="openDeleteModal('${reminder.id}')"
+class="p-1.5">
+🗑
+</button>
 
-        } catch (error) {
+</div>
 
-            console.error(error);
+</div>
 
-            showToast(
-                error.message ||
-                'Failed to import backup file',
-                'error'
-            );
+</div>
 
-        } finally {
+`;
 
-            event.target.value = '';
-        }
-    };
+}
 
-    reader.readAsText(file);
+function escapeHTML(value){
+
+return String(value??'')
+.replace(
+/[&<>'"]/g,
+character=>({
+
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+"'":'&#39;',
+'"':'&quot;'
+
+})[character]
+);
+
+}
+
+function openEditModal(id){
+
+const reminder=
+reminders.find(
+item=>item.id===id
+);
+
+if(!reminder)
+return;
+
+editReminderId.value=
+reminder.id;
+
+editFirstName.value=
+reminder.firstName;
+
+editLastName.value=
+reminder.lastName;
+
+editPhone.value=
+reminder.phone;
+
+editEmail.value=
+reminder.email;
+
+editReminderDate.value=
+reminder.reminderDate;
+
+editNotes.value=
+reminder.notes;
+
+editModal.classList.remove(
+'hidden'
+);
+
+editModal.classList.add(
+'flex'
+);
+
+}
+
+function closeEditModal(){
+
+editModal.classList.add(
+'hidden'
+);
+
+editModal.classList.remove(
+'flex'
+);
+
+}
+
+async function handleEditSubmit(event){
+
+event.preventDefault();
+
+const success=
+await updateReminder(
+editReminderId.value,
+{
+
+firstName:
+editFirstName.value,
+
+lastName:
+editLastName.value,
+
+phone:
+editPhone.value,
+
+email:
+editEmail.value,
+
+reminderDate:
+editReminderDate.value,
+
+notes:
+editNotes.value
+
+}
+);
+
+if(success)
+closeEditModal();
+
+}
+
+function openRescheduleModal(id){
+
+const reminder=
+reminders.find(
+item=>item.id===id
+);
+
+if(!reminder)
+return;
+
+activeRescheduleId=id;
+
+rescheduleLeadName.textContent=
+`Rescheduling follow-up for ${reminder.firstName} ${reminder.lastName}`;
+
+rescheduleDateField.value=
+reminder.reminderDate;
+
+rescheduleModal.classList.remove(
+'hidden'
+);
+
+rescheduleModal.classList.add(
+'flex'
+);
+
+}
+
+function closeRescheduleModal(){
+
+rescheduleModal.classList.add(
+'hidden'
+);
+
+rescheduleModal.classList.remove(
+'flex'
+);
+
+activeRescheduleId=null;
+
+}
+
+function applyReschedulePreset(days){
+
+const date=new Date();
+
+date.setDate(
+date.getDate()+days
+);
+
+rescheduleDateField.value=
+formatLocalDateString(date);
+
+}
+
+async function saveReschedule(){
+
+if(!activeRescheduleId)
+return;
+
+const date=
+rescheduleDateField.value;
+
+if(!date){
+
+showToast(
+'Please choose a valid date',
+'error'
+);
+
+return;
+
+}
+
+if(
+await rescheduleReminderDate(
+activeRescheduleId,
+date
+)
+){
+
+closeRescheduleModal();
+
+}
+
+}
+
+function openDeleteModal(id){
+
+const reminder=
+reminders.find(
+item=>item.id===id
+);
+
+if(!reminder)
+return;
+
+activeDeleteId=id;
+
+deleteModalLeadText.textContent=
+`Are you sure you want to delete the reminder for ${reminder.firstName} ${reminder.lastName}?`;
+
+deleteModal.classList.remove(
+'hidden'
+);
+
+deleteModal.classList.add(
+'flex'
+);
+
+}
+
+function closeDeleteModal(){
+
+deleteModal.classList.add(
+'hidden'
+);
+
+deleteModal.classList.remove(
+'flex'
+);
+
+activeDeleteId=null;
+
+}
+
+async function confirmDeleteReminder(){
+
+if(
+activeDeleteId&&
+await deleteReminder(activeDeleteId)
+){
+
+closeDeleteModal();
+
+}
+
+}
+
+function setFilter(filter){
+
+currentFilter=filter;
+
+document
+.querySelectorAll('.filter-tab')
+.forEach(tab=>{
+
+tab.className=
+'filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700';
+
+});
+
+const activeTab=
+$(`filter-${filter}`);
+
+if(activeTab){
+
+activeTab.className=
+'filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-teal-700 text-white';
+
+}
+
+renderReminderCards();
+
+}
+
+function handleSearchInput(){
+
+searchQuery=
+$('searchInput')
+.value
+.trim();
+
+$('clearSearchBtn')
+.classList
+.toggle(
+'hidden',
+!searchQuery
+);
+
+renderReminderCards();
+
+}
+
+function clearSearch(){
+
+$('searchInput').value='';
+
+searchQuery='';
+
+$('clearSearchBtn')
+.classList
+.add('hidden');
+
+renderReminderCards();
+
+}
+
+function handleSortChange(value){
+
+sortBy=value;
+
+renderReminderCards();
+
+}
+
+function focusNewReminderForm(){
+
+if(!currentUser)
+return;
+
+$('firstName').focus();
+
+window.scrollTo({
+top:0,
+behavior:'smooth'
+});
+
+}
+
+function exportData(){
+
+if(!currentUser){
+
+showToast(
+'Please sign in first.',
+'error'
+);
+
+return;
+
+}
+
+if(!reminders.length){
+
+showToast(
+'No reminders to export',
+'info'
+);
+
+return;
+
+}
+
+const backup={
+app:'LEAD_REMINDER',
+version:'2.0',
+exportedAt:new Date().toISOString(),
+userEmail:currentUser.email||'',
+reminders
+};
+
+const link=
+document.createElement('a');
+
+link.href=
+'data:text/json;charset=utf-8,'+
+encodeURIComponent(
+JSON.stringify(
+backup,
+null,
+2
+)
+);
+
+link.download=
+`lead-reminder-backup-${getTodayString()}.json`;
+
+document.body.appendChild(link);
+
+link.click();
+
+link.remove();
+
+showToast(
+'Backup exported successfully',
+'success'
+);
+
+}
+
+async function importData(event){
+
+const file=
+event.target.files[0];
+
+if(!file)
+return;
+
+if(!currentUser){
+
+showToast(
+'Please sign in first.',
+'error'
+);
+
+event.target.value='';
+
+return;
+
+}
+
+const reader=
+new FileReader();
+
+reader.onload=async eventResult=>{
+
+try{
+
+const backup=
+JSON.parse(
+eventResult.target.result
+);
+
+const array=
+Array.isArray(backup)
+?backup
+:backup?.reminders;
+
+if(!Array.isArray(array)){
+
+throw new Error(
+'Invalid backup file format'
+);
+
+}
+
+const valid=
+array.filter(
+item=>
+item&&
+item.firstName&&
+item.lastName&&
+item.reminderDate&&
+item.notes
+);
+
+if(!valid.length){
+
+showToast(
+'No valid lead reminders found in file',
+'error'
+);
+
+return;
+
+}
+
+const rows=
+valid.map(item=>({
+
+user_id:
+currentUser.id,
+
+first_name:
+String(
+item.firstName
+).trim(),
+
+last_name:
+String(
+item.lastName
+).trim(),
+
+phone:
+item.phone
+?String(
+item.phone
+).trim()
+:null,
+
+email:
+item.email
+?String(
+item.email
+).trim()
+:null,
+
+reminder_date:
+item.reminderDate,
+
+notes:
+String(
+item.notes
+).trim(),
+
+is_completed:
+Boolean(
+item.isCompleted
+)
+
+}));
+
+const{data,error}=
+await supabaseClient
+.from('reminders')
+.insert(rows)
+.select();
+
+if(error)
+throw error;
+
+reminders=[
+...(data||[]).map(mapRow),
+...reminders
+];
+
+renderApp();
+
+showToast(
+`Imported ${(data||[]).length} lead reminder(s)!`,
+'success'
+);
+
+}catch(error){
+
+console.error(error);
+
+showToast(
+error.message||
+'Failed to import backup file',
+'error'
+);
+
+}finally{
+
+event.target.value='';
+
+}
+
+};
+
+reader.readAsText(file);
+
 }
 
 function showToast(
-    message,
-    type = 'info'
-) {
+message,
+type='info'
+){
 
-    const container =
-        document.getElementById(
-            'toastContainer'
-        );
+const container=
+$('toastContainer');
 
-    const toast =
-        document.createElement('div');
+const toast=
+document.createElement('div');
 
-    const background =
-        type === 'success'
-            ? 'bg-emerald-700 text-white'
-            : type === 'error'
-                ? 'bg-rose-700 text-white'
-                : 'bg-slate-900 text-white dark:bg-white dark:text-slate-900';
+toast.className=
+`px-3.5 py-2.5 rounded-lg shadow-md text-xs font-semibold ${
+type==='success'
+?'bg-emerald-700 text-white'
+:type==='error'
+?'bg-rose-700 text-white'
+:'bg-slate-900 text-white'
+}`;
 
-    toast.className =
-        `px-3.5 py-2.5 rounded-lg shadow-md text-xs font-semibold ${background}`;
+toast.textContent=message;
 
-    toast.textContent = message;
+container.appendChild(toast);
 
-    container.appendChild(toast);
+setTimeout(
+()=>toast.remove(),
+3500
+);
 
-    setTimeout(
-        () => toast.remove(),
-        3500
-    );
 }
 
-function initDarkMode() {
+function initDarkMode(){
 
-    if (
-        localStorage.getItem('theme') === 'dark' ||
-        (
-            !('theme' in localStorage) &&
-            matchMedia(
-                '(prefers-color-scheme: dark)'
-            ).matches
-        )
-    ) {
+if(
+localStorage.getItem('theme')==='dark'||
+(
+!localStorage.getItem('theme')&&
+matchMedia(
+'(prefers-color-scheme: dark)'
+).matches
+)
+){
 
-        document.documentElement
-            .classList
-            .add('dark');
+document.documentElement
+.classList
+.add('dark');
 
-    } else {
+}else{
 
-        document.documentElement
-            .classList
-            .remove('dark');
-    }
+document.documentElement
+.classList
+.remove('dark');
+
 }
 
-function toggleDarkMode() {
-
-    const dark =
-        document.documentElement
-            .classList
-            .toggle('dark');
-
-    localStorage.setItem(
-        'theme',
-        dark ? 'dark' : 'light'
-    );
 }
 
-function toggleNotifications() {
+function toggleDarkMode(){
 
-    if (!('Notification' in window)) {
+const dark=
+document.documentElement
+.classList
+.toggle('dark');
 
-        showToast(
-            'Browser notifications are not supported by your browser',
-            'error'
-        );
+localStorage.setItem(
+'theme',
+dark?'dark':'light'
+);
 
-        return;
-    }
-
-    if (
-        Notification.permission ===
-        'granted'
-    ) {
-
-        notificationsEnabled =
-            !notificationsEnabled;
-
-        updateNotificationBtnUI();
-
-        showToast(
-            notificationsEnabled
-                ? 'Lead notifications active'
-                : 'Lead notifications muted',
-            'info'
-        );
-
-    } else if (
-        Notification.permission !==
-        'denied'
-    ) {
-
-        Notification
-            .requestPermission()
-            .then(permission => {
-
-                if (
-                    permission ===
-                    'granted'
-                ) {
-
-                    notificationsEnabled =
-                        true;
-
-                    updateNotificationBtnUI();
-
-                    showToast(
-                        'Notifications enabled!',
-                        'success'
-                    );
-
-                    checkAndTriggerNotifications();
-
-                } else {
-
-                    showToast(
-                        'Notification permission denied',
-                        'error'
-                    );
-                }
-            });
-
-    } else {
-
-        showToast(
-            'Notifications blocked in browser settings',
-            'error'
-        );
-    }
 }
 
-function updateNotificationBtnUI() {
+function toggleNotifications(){
 
-    const buttonText =
-        document.getElementById(
-            'notificationBtnText'
-        );
+if(!('Notification' in window)){
 
-    if (buttonText) {
+showToast(
+'Browser notifications are not supported by your browser',
+'error'
+);
 
-        buttonText.textContent =
-            notificationsEnabled
-                ? 'Alerts On'
-                : 'Alerts Off';
-    }
+return;
+
 }
 
-function checkAndTriggerNotifications() {
+if(
+Notification.permission===
+'granted'
+){
 
-    if (
-        !notificationsEnabled ||
-        !('Notification' in window) ||
-        Notification.permission !== 'granted'
-    ) {
-        return;
-    }
+notificationsEnabled=
+!notificationsEnabled;
 
-    const overdue =
-        reminders.filter(
-            reminder =>
-                getReminderStatus(reminder) ===
-                'OVERDUE'
-        ).length;
+updateNotificationBtnUI();
 
-    const today =
-        reminders.filter(
-            reminder =>
-                getReminderStatus(reminder) ===
-                'TODAY'
-        ).length;
+showToast(
+notificationsEnabled
+?'Lead notifications active'
+:'Lead notifications muted',
+'info'
+);
 
-    if (overdue || today) {
+}else if(
+Notification.permission!=='denied'
+){
 
-        new Notification(
-            'LEAD REMINDER Alert',
-            {
-                body:
-                    `You have ${today} lead follow-up(s) due today and ${overdue} overdue lead(s).`
-            }
-        );
-    }
+Notification
+.requestPermission()
+.then(permission=>{
+
+if(
+permission==='granted'
+){
+
+notificationsEnabled=true;
+
+updateNotificationBtnUI();
+
+showToast(
+'Notifications enabled!',
+'success'
+);
+
+checkAndTriggerNotifications();
+
+}else{
+
+showToast(
+'Notification permission denied',
+'error'
+);
+
 }
+
+});
+
+}else{
+
+showToast(
+'Notifications blocked in browser settings',
+'error'
+);
+
+}
+
+}
+
+function updateNotificationBtnUI(){
+
+$('notificationBtnText').textContent=
+notificationsEnabled
+?'Alerts On'
+:'Alerts Off';
+
+}
+
+function checkAndTriggerNotifications(){
+
+if(
+!notificationsEnabled||
+!('Notification' in window)||
+Notification.permission!=='granted'
+){
+
+return;
+
+}
+
+const overdue=
+reminders.filter(
+reminder=>
+getReminderStatus(reminder)==='OVERDUE'
+).length;
+
+const today=
+reminders.filter(
+reminder=>
+getReminderStatus(reminder)==='TODAY'
+).length;
+
+if(overdue||today){
+
+new Notification(
+'LEAD REMINDER Alert',
+{
+
+body:
+`You have ${today} lead follow-up(s) due today and ${overdue} overdue lead(s).`
+
+}
+);
+
+}
+
+}
+
+setFilter('all');
 
 </script>
 
