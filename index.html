@@ -496,8 +496,98 @@
 
         </form>
 
+        <!-- Signup OTP Verification -->
+        <div
+            id="signupOtpPanel"
+            class="hidden space-y-4"
+        >
+            <div class="text-center">
+                <div class="mx-auto mb-3 flex h-12 w-12 items-center
+                            justify-center rounded-full bg-teal-100
+                            text-teal-700 dark:bg-teal-900 dark:text-teal-300">
+                    <span class="text-2xl" aria-hidden="true">✉</span>
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white">
+                    Verify your email
+                </h3>
+
+                <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                    Enter the 6-digit code we sent to
+                </p>
+
+                <p
+                    id="signupOtpEmail"
+                    class="mt-1 break-all text-sm font-semibold text-slate-900 dark:text-white"
+                ></p>
+            </div>
+
+            <div>
+                <label
+                    for="signupOtpInput"
+                    class="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                >
+                    Verification code
+                </label>
+
+                <input
+                    id="signupOtpInput"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    placeholder="Enter 6-digit code"
+                    class="auth-input w-full rounded-xl border border-slate-300
+                           px-4 py-3 text-center text-xl font-bold tracking-[0.45em]
+                           dark:border-slate-600"
+                    aria-describedby="signupOtpMessage"
+                >
+
+                <p
+                    id="signupOtpMessage"
+                    class="mt-2 hidden text-center text-sm"
+                    aria-live="polite"
+                ></p>
+            </div>
+
+            <button
+                id="verifySignupOtpBtn"
+                type="button"
+                class="w-full rounded-xl bg-gradient-to-r from-teal-700 to-teal-600
+                       py-3.5 font-bold text-white shadow-lg
+                       shadow-teal-700/20 transition-all
+                       hover:from-teal-800 hover:to-teal-700
+                       disabled:cursor-not-allowed disabled:opacity-60"
+            >
+                Verify Email &amp; Open Dashboard
+            </button>
+
+            <div class="text-center">
+                <button
+                    id="resendSignupOtpBtn"
+                    type="button"
+                    class="text-sm font-semibold text-teal-700
+                           hover:text-teal-900 dark:text-teal-400
+                           dark:hover:text-teal-300"
+                >
+                    Resend code
+                </button>
+
+                <button
+                    id="backToSignupBtn"
+                    type="button"
+                    class="mt-3 block w-full text-sm text-slate-500
+                           hover:text-slate-700 dark:text-slate-400
+                           dark:hover:text-slate-200"
+                >
+                    Back to sign up
+                </button>
+            </div>
+        </div>
+
         <!-- Toggle Auth Mode -->
-        <div class="mt-6 text-center">
+        <div id="authToggleContainer" class="mt-6 text-center">
 
             <button
                 id="authToggleBtn"
@@ -2096,6 +2186,7 @@ let notificationsEnabled = false;
 let currentUser = null;
 let appInitialized = false;
 let isSignUpMode = false;
+let pendingSignupEmail = '';
 
 
 /* --------------------------------------------------------- */
@@ -2167,6 +2258,27 @@ const authToggleBtn =
 
 const authMessage =
     document.getElementById('authMessage');
+
+const signupOtpPanel =
+    document.getElementById('signupOtpPanel');
+
+const signupOtpInput =
+    document.getElementById('signupOtpInput');
+
+const signupOtpEmail =
+    document.getElementById('signupOtpEmail');
+
+const signupOtpMessage =
+    document.getElementById('signupOtpMessage');
+
+const verifySignupOtpBtn =
+    document.getElementById('verifySignupOtpBtn');
+
+const resendSignupOtpBtn =
+    document.getElementById('resendSignupOtpBtn');
+
+const authToggleContainer =
+    document.getElementById('authToggleContainer');
 
 
 /* --------------------------------------------------------- */
@@ -2263,7 +2375,36 @@ function setupAuthUI() {
     );
 
 
+    verifySignupOtpBtn.onclick = verifySignupOtp;
+    resendSignupOtpBtn.onclick = resendSignupOtp;
+
+    signupOtpInput.addEventListener('input', () => {
+        signupOtpInput.value =
+            signupOtpInput.value.replace(/\D/g, '').slice(0, 6);
+        clearSignupOtpMessage();
+    });
+
+    signupOtpInput.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            verifySignupOtp();
+        }
+    });
+
+    document.getElementById('backToSignupBtn').onclick = () => {
+        signupOtpPanel.classList.add('hidden');
+        authForm.classList.remove('hidden');
+        authToggleContainer.classList.remove('hidden');
+        signupOtpInput.value = '';
+        clearSignupOtpMessage();
+        authEmail.value = pendingSignupEmail;
+        authPassword.focus();
+    };
+
     authToggleBtn.onclick = () => {
+
+        signupOtpPanel.classList.add('hidden');
+        authForm.classList.remove('hidden');
 
         isSignUpMode =
             !isSignUpMode;
@@ -2644,15 +2785,29 @@ async function handleAuthSubmit(
             if (data.session) {
 
                 showAuthMessage(
-                    'Account created successfully.',
+                    'Your account was created and verified successfully.',
                     false
                 );
 
+            } else if (data.user) {
+
+                pendingSignupEmail = email;
+                signupOtpEmail.textContent = email;
+                signupOtpInput.value = '';
+
+                authTitle.textContent = 'Verify Your Email';
+                authSubtitle.textContent =
+                    'Your account is almost ready. Enter the code from your email to continue.';
+                authForm.classList.add('hidden');
+                authToggleContainer.classList.add('hidden');
+                signupOtpPanel.classList.remove('hidden');
+                clearSignupOtpMessage();
+                signupOtpInput.focus();
+
             } else {
 
-                showAuthMessage(
-                    'Account created. Please check your email to confirm your account, then sign in.',
-                    false
+                throw new Error(
+                    'We could not start your registration. Please try again.'
                 );
 
             }
@@ -2704,6 +2859,155 @@ async function handleAuthSubmit(
 
 
 /* --------------------------------------------------------- */
+/* SIGNUP OTP VERIFICATION */
+/* --------------------------------------------------------- */
+
+function showSignupOtpMessage(message, isError = true) {
+
+    signupOtpMessage.textContent = message;
+    signupOtpMessage.classList.remove(
+        'hidden',
+        'text-red-600',
+        'text-green-600'
+    );
+    signupOtpMessage.classList.add(
+        isError ? 'text-red-600' : 'text-green-600'
+    );
+
+}
+
+
+function clearSignupOtpMessage() {
+
+    signupOtpMessage.textContent = '';
+    signupOtpMessage.classList.add('hidden');
+    signupOtpMessage.classList.remove(
+        'text-red-600',
+        'text-green-600'
+    );
+
+}
+
+
+async function verifySignupOtp() {
+
+    const token = signupOtpInput.value.trim();
+
+    if (!pendingSignupEmail) {
+        showSignupOtpMessage(
+            'Your registration session is missing. Please sign up again.'
+        );
+        return;
+    }
+
+    if (!/^\d{6}$/.test(token)) {
+        showSignupOtpMessage('Please enter the complete 6-digit code.');
+        signupOtpInput.focus();
+        return;
+    }
+
+    verifySignupOtpBtn.disabled = true;
+    verifySignupOtpBtn.textContent = 'Verifying...';
+    clearSignupOtpMessage();
+
+    try {
+
+        const { data, error } =
+            await supabaseClient.auth.verifyOtp({
+                email: pendingSignupEmail,
+                token,
+                type: 'signup'
+            });
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data.user || !data.session) {
+            throw new Error(
+                'The code was accepted, but a sign-in session was not created. Please try signing in.'
+            );
+        }
+
+        pendingSignupEmail = '';
+        signupOtpInput.value = '';
+
+        showSignupOtpMessage(
+            'Email verified. Opening your dashboard...',
+            false
+        );
+
+        await signedIn(data.user);
+
+    } catch (error) {
+
+        console.error(error);
+        showSignupOtpMessage(
+            friendlyAuthError(error) ||
+            'That code could not be verified. Check it and try again.'
+        );
+
+    } finally {
+
+        verifySignupOtpBtn.disabled = false;
+        verifySignupOtpBtn.textContent =
+            'Verify Email & Open Dashboard';
+
+    }
+
+}
+
+
+async function resendSignupOtp() {
+
+    if (!pendingSignupEmail) {
+        showSignupOtpMessage(
+            'Your registration session is missing. Please sign up again.'
+        );
+        return;
+    }
+
+    resendSignupOtpBtn.disabled = true;
+    resendSignupOtpBtn.textContent = 'Sending...';
+    clearSignupOtpMessage();
+
+    try {
+
+        const { error } =
+            await supabaseClient.auth.resend({
+                type: 'signup',
+                email: pendingSignupEmail
+            });
+
+        if (error) {
+            throw error;
+        }
+
+        signupOtpInput.value = '';
+        showSignupOtpMessage(
+            'A new verification code has been requested. Check your email.',
+            false
+        );
+
+    } catch (error) {
+
+        console.error(error);
+        showSignupOtpMessage(
+            friendlyAuthError(error) ||
+            'We could not resend the code. Please try again.'
+        );
+
+    } finally {
+
+        resendSignupOtpBtn.disabled = false;
+        resendSignupOtpBtn.textContent = 'Resend code';
+
+    }
+
+}
+
+
+/* --------------------------------------------------------- */
 /* FRIENDLY AUTH ERRORS */
 /* --------------------------------------------------------- */
 
@@ -2727,7 +3031,7 @@ function friendlyAuthError(error) {
             'user already registered'
         )
     ) {
-        return 'An account with this email already exists. Please sign in.';
+        return 'An account with this email already exists. Please switch to Sign In. If you have not completed registration, try signing in or contact support.';
     }
 
     if (
